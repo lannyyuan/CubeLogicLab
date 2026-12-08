@@ -106,7 +106,7 @@ function inlinePage(file,compiled,bootstrap){
  lab=lab.replace('</body>',script("addEventListener('DOMContentLoaded',()=>{if(location.hash.startsWith('#learn/')){const chapter=location.hash.slice(7);if(/^1\\.[1-6]$/.test(chapter)){document.getElementById('learn').click();const f=document.getElementById('lessonFrame');f.addEventListener('load',()=>{try{f.contentWindow.location.hash=chapter}catch{}},{once:true})}}});")+'</body>');
  if(logo){const icon='data:image/png;base64,'+fs.readFileSync(logo).toString('base64');lab=lab.replace('</head>','<link rel="icon" href="'+icon+'"></head>');}
  const notices=['LICENSE','THIRD_PARTY_NOTICES.md','vendor/cubejs-LICENSE','vendor/gan/GAN-LICENSE.txt','vendor/gan/AES-LICENSE.txt','vendor/gan/RXJS-LICENSE.txt','vendor/gan/TSLIB-LICENSE.txt','vendor/lbl-duct/LICENSE'];
- // Preserve the original license texts even while the public notices are being reviewed.
+ // Embed the project and third-party license texts.
  lab=lab.replace('</body>','<script type="text/plain" id="embedded-licenses">'+safe(notices.map(p=>'===== '+p+' =====\n'+read(p)).join('\n\n'))+'</script></body>');
  assert(!/<script\b[^>]*\bsrc=/.test(lab),'Remaining external script');
  fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,lab);

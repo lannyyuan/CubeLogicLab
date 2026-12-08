@@ -12,4 +12,4 @@ Validation: modular version 38/38 regression suites; separate offline Chromium p
 
 The original upstream and dependency notices are embedded in the application and retained in the source repository.
 
-SHA-256: 6997a684a59b06853a9fd2efdc3147292694a131ff2f3bede9ccc3bf5478f396
+SHA-256: 11387f393489ad651865257f5b95cb20688efcff407d01e2d62dfd8ee5ecf614
