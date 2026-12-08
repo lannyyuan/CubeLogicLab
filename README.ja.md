@@ -8,7 +8,7 @@
 
 キューブの論理と空間推論を遊びながら探究する対話型ラボです。手順をなぞるだけでなく、異なる経路が同じ完成状態に至る仕組みを理解できます。
 
-[オンラインで試す](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[オンラインで試す](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 

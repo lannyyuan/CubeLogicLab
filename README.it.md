@@ -8,7 +8,7 @@
 
 Un laboratorio interattivo per esplorare la logica del cubo e il ragionamento spaziale attraverso il gioco. Comprendi come percorsi diversi conducano allo stesso stato risolto, anziché limitarti a seguire le mosse.
 
-[Prova online](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Prova online](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 

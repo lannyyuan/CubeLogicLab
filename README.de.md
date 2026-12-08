@@ -8,7 +8,7 @@
 
 Ein interaktives Labor für Würfellogik und räumliches Denken durch spielerisches Erkunden. Verstehen Sie, wie unterschiedliche Wege zum selben gelösten Zustand führen, statt nur Züge nachzumachen.
 
-[Online ausprobieren](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Online ausprobieren](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 

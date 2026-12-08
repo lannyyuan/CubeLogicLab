@@ -8,7 +8,7 @@
 
 놀이를 통해 큐브 논리와 공간 추론을 탐구하는 대화형 실험실입니다. 단순히 순서를 따라 하는 대신 서로 다른 경로가 같은 완성 상태에 도달하는 이유를 이해하세요.
 
-[온라인 체험](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[온라인 체험](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 

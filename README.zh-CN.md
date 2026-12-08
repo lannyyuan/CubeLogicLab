@@ -8,7 +8,7 @@
 
 一个通过探索与游戏学习魔方逻辑和空间推理的交互式实验室。发现不同路径如何抵达同一复原状态，而不只是照着步骤操作。
 
-[在线体验](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[在线体验](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 

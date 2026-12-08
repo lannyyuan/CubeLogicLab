@@ -8,7 +8,7 @@
 
 Интерактивная лаборатория для изучения логики кубика и пространственного мышления через игру. Узнайте, как разные пути приводят к одному собранному состоянию, вместо простого повторения ходов.
 
-[Попробовать онлайн](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Попробовать онлайн](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
