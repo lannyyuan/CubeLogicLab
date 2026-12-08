@@ -1,0 +1,13 @@
+#lab #distanceHUD{display:flex;align-items:center;gap:10px;min-height:34px;padding:5px 10px;margin:4px 0 7px;border:1px solid #2b3b4c;border-radius:5px;background:#192531;font-size:12px;line-height:1.25;white-space:nowrap}
+#lab #distanceHUD [data-distance-label]{color:#a9bacb;margin-right:auto}
+#lab #distanceHUD [data-distance]{display:inline-flex;gap:4px;align-items:baseline;font-variant-numeric:tabular-nums}
+#lab #distanceHUD [data-distance] strong{font-size:14px;font-weight:650}
+#lab #distanceHUD [data-distance=lbl]{color:#b2a2ff}
+#lab #distanceHUD [data-distance=cfop]{color:#76dfbf}
+#lab #distanceHUD [data-distance=short]{color:#56c8e6}
+#lab #distanceHUD [data-distance-status]{color:#94a4ba;min-width:8px;text-align:center}
+@media(max-width:640px){#lab #distanceHUD{gap:7px;padding:5px 6px;font-size:11px}#lab #distanceHUD [data-distance-label]{display:none}#lab #distanceHUD [data-distance]{gap:3px;flex:1;justify-content:center}#lab #distanceHUD [data-distance] strong{font-size:13px}}
+
+#lab #distanceHUD button[data-distance]{background:none;border:0;padding:0;min-height:0;cursor:pointer;font:inherit}#lab #distanceHUD button:focus-visible{outline:1px solid currentColor;outline-offset:3px}#lab #distanceDetail{margin:-3px 0 6px;padding:4px 8px;color:#a9bacb;font-size:11px}#lab #distanceDetail[hidden]{display:none!important}
+
+#lab [data-distance-trend]{font-style:normal;font-size:12px}#lab [data-distance-trend]:empty{display:none}#lab [data-distance-trend][data-trend=closer]{color:#76dfbf}#lab [data-distance-trend][data-trend=farther]{color:#f0b35d}

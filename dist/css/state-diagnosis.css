@@ -1,0 +1,27 @@
+/* O10 · shared sticker-entry diagnosis panel (GAN calibration, six-face entry, photo confirmation). */
+.diag{margin:.5rem 0;font-size:13px;line-height:1.45}
+.diag-counts{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.diag-count{padding:1px 6px;border:1px solid #445266;border-radius:9px;color:#cfd8e3}
+.diag-count.over{border-color:#ff8a7a;color:#ffb4a8}
+.diag-count.under{border-color:#f5cb79;color:#f5d99c}
+.diag-status{margin:4px 0;font-weight:600}
+.diag-status[data-status=INVALID]{color:#ff9f92}
+.diag-status[data-status=SOLVER_VERIFIED]{color:#76dfbf}
+.diag-status[data-status=SOLVER_UNAVAILABLE]{color:#f5cb79}
+.diag-note{margin:4px 0;color:#aab6c5}
+.diag-list{list-style:none;margin:4px 0;padding:0;display:grid;gap:3px}
+.diag-locate{width:100%;min-height:32px;text-align:left;background:#18202b;color:#e6edf5;border:1px solid #33404f;border-radius:6px;padding:4px 8px;cursor:pointer}
+.diag-locate:disabled{cursor:default;opacity:.85}
+.diag-item.certain .diag-locate b{color:#ff9f92}
+.diag-item.suspect .diag-locate b{color:#f5cb79}
+.diag-item.global .diag-locate b{color:#9fc3ff}
+.diag-fix{display:grid;gap:4px;margin-top:4px}
+.diag-cand{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px;border:1px solid #33404f;border-radius:6px}
+.diag-cand span{flex:1 1 220px}
+.diag button.diag-suggest,.diag button.diag-preview,.diag button.diag-apply{min-height:32px;padding:2px 10px;border-radius:6px;border:1px solid #4b5b70;background:#202a37;color:#e6edf5;cursor:pointer}
+.diag button.diag-apply{border-color:#76dfbf}
+[data-sticker].diag-hit{outline:3px solid #ff5f4d;outline-offset:-3px;box-shadow:0 0 0 2px #ff5f4d66}
+[data-sticker].diag-suspect{outline:3px dashed #f5cb79;outline-offset:-3px}
+[data-sticker].diag-preview{outline:3px solid #76dfbf;outline-offset:-3px}
+.diag-more{margin-top:4px}
+.diag-more>summary{cursor:pointer;color:#aab6c5;min-height:32px;display:flex;align-items:center}

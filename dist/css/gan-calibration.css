@@ -1,0 +1,32 @@
+#ganDialog:has(#ganCalibration:not([hidden])){width:min(94vw,850px);max-width:94vw;max-height:92vh;overflow:auto}
+#ganCalActions{border-top:1px solid #40536a;margin-top:10px;padding-top:8px}
+.gan-cal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ganCalibration{border:1px solid #40536a;border-radius:8px;padding:12px;margin-top:12px;background:#14202e}
+#ganCalibration h3{margin:0 0 8px}
+.gan-cal-top{display:flex;justify-content:space-between;color:#a5b9ca;font-size:13px}
+#ganCalPalette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}
+#ganCalPalette button{min-width:0;padding:5px 2px;border:1px solid #596778;border-radius:5px;background:#263647;color:white;font-size:11px}
+#ganCalPalette button:before{content:'';display:block;margin:0 auto 4px;width:24px;height:20px;border-radius:3px;background:var(--paint)}
+#ganCalPalette button[aria-pressed=true]{outline:2px solid #76dfbf}
+#ganCalPalette button.over{color:#ff9191}
+.gan-cal-work{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+#ganCalNet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:4px}
+.gan-cal-face[data-face=U]{grid-area:1/2}.gan-cal-face[data-face=L]{grid-area:2/1}.gan-cal-face[data-face=F]{grid-area:2/2}.gan-cal-face[data-face=R]{grid-area:2/3}.gan-cal-face[data-face=B]{grid-area:2/4}.gan-cal-face[data-face=D]{grid-area:3/2}
+.gan-cal-face{border:1px solid transparent;border-radius:5px;padding:3px}
+.gan-cal-face.selected{border-color:#76dfbf}
+.gan-cal-face-label{background:none;border:0;color:#b9c7d7;font-size:11px;width:100%;padding:2px;cursor:pointer}
+.gan-cal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#ganCalibration .gan-cal-cell{width:100%;aspect-ratio:1;min-width:0;padding:0;border:1px solid #637287;border-radius:3px;color:#eee;text-shadow:0 1px 2px black;font-weight:bold;cursor:pointer}
+#ganCalibration .gan-cal-cell:disabled{opacity:1;cursor:default;border-color:#d8e2ec}
+.gan-cal-guide{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;grid-template-rows:22px auto 22px;gap:3px;align-items:stretch;margin:8px 0}
+.gan-cal-guide span{font-size:10px;display:grid;place-items:center;border-radius:3px}
+.gan-guide-top{grid-area:1/2}.gan-guide-left{grid-area:2/1}.gan-guide-main{grid-area:2/2}.gan-guide-right{grid-area:2/3}.gan-guide-bottom{grid-area:3/2}
+#ganCalPreview svg{width:min(120px,100%);display:block;margin:auto}
+#ganCalMessage{color:#f4c980;font-size:13px}
+@media(max-width:600px){.gan-cal-work{grid-template-columns:1fr}#ganCalSide{display:grid;grid-template-columns:1fr 100px;gap:8px}#ganCalPreview{align-self:center}#ganCalibration{padding:6px}.gan-cal-face{padding:1px}}
+
+#ganCalibration .gan-cal-cell[data-issue=conflict]{outline:2px solid #ff6b72;outline-offset:-3px}
+#ganCalibration .gan-cal-cell[data-issue=suspect]{outline:2px dashed #f4c980;outline-offset:-3px}
+#ganCalValidation ul{margin:5px 0;padding-left:20px}
+#ganCalProof{overflow-wrap:anywhere}
+#ganCalibration .gan-cal-cell[data-issue=preview]{outline:2px solid #76dfbf;outline-offset:-3px}
