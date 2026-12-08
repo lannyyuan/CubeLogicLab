@@ -3,11 +3,11 @@
 'use strict';
 const lab=document.getElementById('lab'),toggle=document.getElementById('languageToggle');
 if(!lab&&document.getElementById('lesson')){
- let lang='zh-CN';try{if(localStorage.getItem('cube-logic-language')==='en')lang='en'}catch{}
+ let lang='en';try{if(localStorage.getItem('cube-logic-language')==='zh-CN')lang='zh-CN'}catch{}
  function set(next){lang=next;document.documentElement.lang=lang;for(const el of document.querySelectorAll('[data-lesson-en]'))el.textContent=lang==='en'?el.dataset.lessonEn:el.dataset.lessonZh;for(const el of document.querySelectorAll('[data-lesson-aria-en]'))el.setAttribute('aria-label',lang==='en'?el.dataset.lessonAriaEn:el.dataset.lessonAriaZh);toggle.textContent=lang==='en'?'中文':'EN';toggle.lang=lang==='en'?'zh-CN':'en';toggle.setAttribute('aria-label',lang==='en'?'Switch to Chinese':'切换到英文');try{localStorage.setItem('cube-logic-language',lang)}catch{}window.dispatchEvent(new Event('lesson-language'))}
  for(const el of document.querySelectorAll('[data-lesson-en]'))el.dataset.lessonZh=el.textContent;for(const el of document.querySelectorAll('[data-lesson-aria-en]'))el.dataset.lessonAriaZh=el.getAttribute('aria-label');
  toggle.onclick=()=>set(lang==='en'?'zh-CN':'en');
- window.addEventListener('storage',event=>{if(event.key==='cube-logic-language'&&event.newValue!==lang)set(event.newValue==='en'?'en':'zh-CN')});
+ window.addEventListener('storage',event=>{if(event.key==='cube-logic-language'&&event.newValue!==lang)set(event.newValue==='zh-CN'?'zh-CN':'en')});
  set(lang);return;
 }
 const entries=`案例|Case
@@ -644,8 +644,8 @@ function english(raw){
  return s.trimEnd();
 }
 const texts=new WeakMap(),attrs=new WeakMap(),attributeNames=['aria-label','title','placeholder'];
-let lang='zh-CN';
-try{if(localStorage.getItem('cube-logic-language')==='en')lang='en'}catch{}
+let lang='en';
+try{if(localStorage.getItem('cube-logic-language')==='zh-CN')lang='zh-CN'}catch{}
 function skip(n){return !n||n.parentElement?.closest('script,style,textarea,[contenteditable],[data-i18n-ignore],#languageToggle')}
 function translateText(n){
  if(skip(n))return;
@@ -685,6 +685,6 @@ function setLanguage(next){
  document.dispatchEvent(new Event('cube-logic-language-change'));
 }
 toggle.onclick=()=>setLanguage(lang==='en'?'zh-CN':'en');
-window.addEventListener('storage',event=>{if(event.key==='cube-logic-language'&&event.newValue!==lang)setLanguage(event.newValue)});
+window.addEventListener('storage',event=>{if(event.key==='cube-logic-language'&&event.newValue!==lang)setLanguage(event.newValue==='zh-CN'?'zh-CN':'en')});
 setLanguage(lang);
 })();

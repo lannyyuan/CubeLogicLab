@@ -1,6 +1,6 @@
-import {sendGanMessage} from './gan-lesson-channel.js?v=0.6.10';
-import {moves, cisMove, inverse, same, escape, tr} from './lesson-moves.js?v=0.6.10';
-import {stageChapters,stageScramble} from './lesson-stage-data.js?v=0.6.10';
+import {sendGanMessage} from './gan-lesson-channel.js?v=0.6.11';
+import {moves, cisMove, inverse, same, escape, tr} from './lesson-moves.js?v=0.6.11';
+import {stageChapters,stageScramble} from './lesson-stage-data.js?v=0.6.11';
 
 const $ = id => document.getElementById(id);
 const M = CubeModel;
@@ -25,7 +25,7 @@ const button = (text,attr='') => '<button type="button" '+attr+'>'+escape(text)+
 function computePlan(facelets,scheme) {
   return new Promise((resolve,reject)=>{
     let worker;
-    try { worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.10') }
+    try { worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.11') }
     catch(error){reject(error);return}
     const finish = (error,value) => {
       clearTimeout(timer);worker.terminate();

@@ -1,5 +1,5 @@
-import { attachGanLesson } from './lesson-gan.js?v=0.6.10';
-import { flow } from './lesson-moves.js?v=0.6.10';
+import { attachGanLesson } from './lesson-gan.js?v=0.6.11';
+import { flow } from './lesson-moves.js?v=0.6.11';
 
 export function createLesson(config) {
 let extension=null;

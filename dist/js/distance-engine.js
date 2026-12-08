@@ -117,7 +117,7 @@ function start(mode){
  const val=M.validate([...current]);if(!val.ok){e.attempts[mode]=true;return;}
  e.attempts[mode]=true;steps=0;
  if(!worker){
-  worker=new Worker('puzzles/cube3/distance.worker.js?v=0.6.10');
+  worker=new Worker('puzzles/cube3/distance.worker.js?v=0.6.11');
   worker.onmessage=receive;
   worker.onerror=()=>{stats.errors++;stopWorker();show();schedule();};
  }

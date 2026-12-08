@@ -1,4 +1,4 @@
-import { readGanMessage, sendGanMessage } from './gan-lesson-channel.js?v=0.6.10';
+import { readGanMessage, sendGanMessage } from './gan-lesson-channel.js?v=0.6.11';
 
 const lab = document.getElementById('lab');
 const learn = document.getElementById('learn');

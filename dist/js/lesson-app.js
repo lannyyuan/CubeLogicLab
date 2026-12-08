@@ -1,7 +1,7 @@
-import {createLesson} from './lesson-engine.js?v=0.6.10';
-import {basicTurn} from './lesson-r.js?v=0.6.10';
-import {attachSolutionLesson} from './lesson-solution.js?v=0.6.10';
-import {attachChapter} from './lesson-chapter.js?v=0.6.10';
+import {createLesson} from './lesson-engine.js?v=0.6.11';
+import {basicTurn} from './lesson-r.js?v=0.6.11';
+import {attachSolutionLesson} from './lesson-solution.js?v=0.6.11';
+import {attachChapter} from './lesson-chapter.js?v=0.6.11';
 
 const engine = createLesson(basicTurn);
 const solution = attachSolutionLesson(engine);

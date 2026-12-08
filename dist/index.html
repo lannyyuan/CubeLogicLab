@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Logic Lab · V0.6.10</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Logic Lab · V0.6.11</title>
 <style>
 body{margin:0;background:#101620}#lab{max-width:1000px;margin:auto;background:#101620;color:#e8edf5;padding:12px;border-radius:12px;font:13px system-ui,sans-serif;outline:none}#lab *{box-sizing:border-box}#lab button{font:inherit;color:inherit;background:#222e40;border:1px solid #38495f;border-radius:6px;cursor:pointer;touch-action:manipulation}#lab button:disabled{opacity:.3}#lab button:focus-visible{outline:2px solid #76dfbf}#lab .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}#lab .heading{font-size:18px;font-weight:700;letter-spacing:-.5px}#lab .sub{font-size:10px;letter-spacing:1px;color:#94a4ba}#lab .pan{background:#18212e;border:1px solid #2b394c;border-radius:9px;padding:9px;margin-bottom:8px}#lab .views{display:grid;grid-template-columns:1.55fr 1fr;gap:6px}#lab .views>div{min-width:0}#lab svg{display:block;width:100%;height:auto}#lab .keys{display:grid;grid-template-columns:17px repeat(6,minmax(0,1fr));gap:4px;margin-top:9px;align-items:center}#lab .keyrow{font-size:10px;color:#94a4ba;text-align:center}#lab .key:nth-child(7n+3),#lab .key:nth-child(7n+5){margin-right:5px}#lab .key{padding:7px 0;text-align:center;min-width:0}#lab .key b{display:block;font-size:17px}#lab .key small{font-size:9px;color:#acb9cc}#lab .key.on{border-color:var(--c);background:#344153}#lab .ctl{padding:7px 9px}#lab .toolbar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}#lab .note{font-size:11px;color:#9fadc0;line-height:1.5;margin-top:6px}#lab .timeline{overflow-x:auto}#lab .timeline svg{max-width:none}#lab input{flex:1;min-width:0;background:#101620;color:inherit;border:1px solid #38495f;border-radius:5px;padding:7px;font:12px monospace}#lab .sequence{display:flex;gap:5px;margin-top:8px}#lab .tag{font-size:11px;color:#81dfba}#lab .stat{font-size:19px;color:#81dfba;font-weight:650}#lab .legend{display:flex;justify-content:space-around;margin:8px 0 2px 17px;color:#94a4ba;font-size:10px}#lab .orbit{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,29px);gap:3px;justify-content:center;margin:5px auto 9px}#lab .orbit button{font-size:17px;background:#202d3e}#lab .orbit .reset{font-size:13px;color:#81dfba}#lab .orbit button:active{background:#416078}#lab #c{touch-action:none;cursor:grab}#lab #c:active{cursor:grabbing}#lab .viewlabel{text-align:center;font-size:10px;letter-spacing:1px;color:#91a5be}
 
@@ -109,12 +109,12 @@ body.lesson-open #lab{visibility:hidden}
 @media(max-width:640px){#lab .experiment-actions #ganConnect{min-height:44px}}
 @media(max-width:640px){#lab .experiment .experiment-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html[lang=en] #lab .experiment-actions #ganConnect[data-beta]::after{content:"Beta"}
-</style><link rel="stylesheet" href="css/lab-layout.css?v=0.6.10"><link rel="stylesheet" href="css/gan-calibration.css?v=0.6.10"><link rel="stylesheet" href="css/state-diagnosis.css?v=0.6.10"><link rel="stylesheet" href="css/distance-hud.css?v=0.6.10"><link rel="stylesheet" href="css/keyboard-cheatsheet.css?v=0.6.10"></head><body>
+</style><link rel="stylesheet" href="css/lab-layout.css?v=0.6.11"><link rel="stylesheet" href="css/gan-calibration.css?v=0.6.11"><link rel="stylesheet" href="css/state-diagnosis.css?v=0.6.11"><link rel="stylesheet" href="css/distance-hud.css?v=0.6.11"><link rel="stylesheet" href="css/keyboard-cheatsheet.css?v=0.6.11"></head><body>
 <div id="lab" tabindex="0">
 <div id="labTop"><header class="header lab-header">
-  <div><div class="sub">空间推理 / V0.6.10</div><div class="heading">Cube Logic Lab <span id="labRelease" data-i18n-ignore style="font-size:11px;font-weight:500;color:#94a4ba">V0.6.10</span></div></div>
+  <div><div class="sub">空间推理 / V0.6.10</div><div class="heading">Cube Logic Lab <span id="labRelease" data-i18n-ignore style="font-size:11px;font-weight:500;color:#94a4ba">V0.6.11</span></div></div>
   <div class="lab-header-actions"><button type="button" class="ctl" id="helpToggle" aria-label="键盘速查图" title="键盘速查图" aria-controls="helpDock" aria-expanded="false">!</button>
-    <a class="ctl" id="learn" href="lesson.html?v=0.6.10">学习</a>
+    <a class="ctl" id="learn" href="lesson.html?v=0.6.11">学习</a>
     <button class="ctl" id="languageToggle" type="button" aria-label="Switch to English" lang="en">EN</button>
   </div>
 </header>
@@ -230,8 +230,8 @@ html[lang=en] #lab .experiment-actions #ganConnect[data-beta]::after{content:"Be
 </dialog>
 </div>
 <iframe id="lessonFrame" title="R 基本转动课程" hidden></iframe>
-<script src="puzzles/cube3/model.js?v=0.6.10"></script><script src="js/state-diagnosis.js?v=0.6.10"></script><script src="puzzles/cube3/lbl.bundle.js?v=0.6.10"></script><script src="puzzles/nxn/nxn-model.js?v=0.6.10"></script><script src="js/core/color-cluster.js?v=0.6.10"></script><script src="js/logic-photo-math.js?v=0.6.10"></script><script src="js/logic-case-codec.js?v=0.6.10"></script><script src="js/logic-v03.js?v=0.6.10"></script><script src="js/logic-photo-v03.js?v=0.6.10"></script><script src="js/logic-six-photo.js?v=0.6.10"></script><script src="js/logic-corner-confidence.js?v=0.6.10"></script><script src="js/logic-corner-geometry.js?v=0.6.10"></script><script src="js/logic-i18n.js?v=0.6.10"></script>
-<script src="js/keyboard-cheatsheet.js?v=0.6.10"></script><script src="js/lab-layout.js?v=0.6.10"></script><script src="js/distance-engine.js?v=0.6.10"></script>
-<script type="module" src="js/lesson-shell.js?v=0.6.10"></script>
-<script type="module" src="js/logic-gan-ble.js?v=0.6.10"></script>
+<script src="puzzles/cube3/model.js?v=0.6.11"></script><script src="js/state-diagnosis.js?v=0.6.11"></script><script src="puzzles/cube3/lbl.bundle.js?v=0.6.11"></script><script src="puzzles/nxn/nxn-model.js?v=0.6.11"></script><script src="js/core/color-cluster.js?v=0.6.11"></script><script src="js/logic-photo-math.js?v=0.6.11"></script><script src="js/logic-case-codec.js?v=0.6.11"></script><script src="js/logic-v03.js?v=0.6.11"></script><script src="js/logic-photo-v03.js?v=0.6.11"></script><script src="js/logic-six-photo.js?v=0.6.11"></script><script src="js/logic-corner-confidence.js?v=0.6.11"></script><script src="js/logic-corner-geometry.js?v=0.6.11"></script><script src="js/logic-i18n.js?v=0.6.11"></script>
+<script src="js/keyboard-cheatsheet.js?v=0.6.11"></script><script src="js/lab-layout.js?v=0.6.11"></script><script src="js/distance-engine.js?v=0.6.11"></script>
+<script type="module" src="js/lesson-shell.js?v=0.6.11"></script>
+<script type="module" src="js/logic-gan-ble.js?v=0.6.11"></script>
 </body></html>

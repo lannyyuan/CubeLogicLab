@@ -1,6 +1,6 @@
-import {chapter} from './lesson-chapter-data.js?v=0.6.10';
-import {moves, cisMove, inverse, same, escape, tr, flow} from './lesson-moves.js?v=0.6.10';
-import {buildQuiz, choose, newSeed, random, runToOrder, typeText, quizPrompt} from './lesson-quiz.js?v=0.6.10';
+import {chapter} from './lesson-chapter-data.js?v=0.6.11';
+import {moves, cisMove, inverse, same, escape, tr, flow} from './lesson-moves.js?v=0.6.11';
+import {buildQuiz, choose, newSeed, random, runToOrder, typeText, quizPrompt} from './lesson-quiz.js?v=0.6.11';
 
 const M=CubeModel;
 const $=id=>document.getElementById(id);

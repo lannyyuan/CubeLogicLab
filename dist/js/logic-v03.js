@@ -318,7 +318,7 @@ function selectRoute(route,at=0){
 }
 function solveWorker(id,facelets,scheme){
  return new Promise((resolve,reject)=>{
-  const w=new Worker('puzzles/cube3/'+(id==='short'?'kociemba':id)+'.worker.js?v=0.6.10');liveWorkers.add(w);
+  const w=new Worker('puzzles/cube3/'+(id==='short'?'kociemba':id)+'.worker.js?v=0.6.11');liveWorkers.add(w);
   let timer=setTimeout(()=>finish(new Error('求解超时')),90000),done=false;
   function finish(error,result){if(done)return;done=true;clearTimeout(timer);w.terminate();liveWorkers.delete(w);error?reject(error):resolve(result);}
   w.onerror=e=>finish(new Error(e.message||'Worker error'));

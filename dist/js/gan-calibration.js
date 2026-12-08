@@ -30,7 +30,7 @@ export function calibrationEditor(onApply){
   if(blocked||worker||mode!=='manual')return;
   const f=native(cells).join(''),v=M.validate([...f]);if(!v.ok)return;
   invalidate();proof='running';
-  try{worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.10')}catch{proof='unavailable';render();return}
+  try{worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.11')}catch{proof='unavailable';render();return}
   const w=worker;
   function finish(ok){
    if(worker!==w)return;

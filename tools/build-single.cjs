@@ -101,7 +101,7 @@ function inlinePage(file,compiled,bootstrap){
  // Keep chapter hash navigation in srcdoc and avoid external lab links.
  lesson=lesson.replace('href="./"','href="#"');
  let lab=inlinePage('index.html',labModules,workerBootstrap(Object.keys(deps))+ '\nwindow.__CLL_LESSON='+json(lesson)+';');
- lab=lab.replace('href="lesson.html?v=0.6.10"','href="#learn"');
+ lab=lab.replace(/href="lesson\.html\?v=[\d.]+"/,'href="#learn"');
  // Handle copied chapter link and normal embedded lesson navigation.
  lab=lab.replace('</body>',script("addEventListener('DOMContentLoaded',()=>{if(location.hash.startsWith('#learn/')){const chapter=location.hash.slice(7);if(/^1\\.[1-6]$/.test(chapter)){document.getElementById('learn').click();const f=document.getElementById('lessonFrame');f.addEventListener('load',()=>{try{f.contentWindow.location.hash=chapter}catch{}},{once:true})}}});")+'</body>');
  if(logo){const icon='data:image/png;base64,'+fs.readFileSync(logo).toString('base64');lab=lab.replace('</head>','<link rel="icon" href="'+icon+'"></head>');}

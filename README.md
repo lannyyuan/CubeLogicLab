@@ -8,13 +8,15 @@
 
 An interactive laboratory for exploring cube logic and spatial reasoning through play. Learn why different paths can reach the same solved state, rather than simply following moves.
 
-[Try online](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[Try online](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## Start
 
 Download the single HTML file and open it in a current Chromium browser. No installation or network is required for the tested offline learning and solver functions. The interface is available in English and Simplified Chinese. For modular development, serve `dist/` with Python 3.
+
+English is the default on first launch; the Chinese/English language choice is retained when browser storage is available.
 
 ```sh
 python3 -m http.server 8000 --directory dist

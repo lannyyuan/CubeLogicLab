@@ -8,13 +8,15 @@
 
 Ein interaktives Labor für Würfellogik und räumliches Denken durch spielerisches Erkunden. Verstehen Sie, wie unterschiedliche Wege zum selben gelösten Zustand führen, statt nur Züge nachzumachen.
 
-[Online ausprobieren](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[Online ausprobieren](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## Schnellstart
 
 Laden Sie die einzelne HTML-Datei herunter und öffnen Sie sie in einem aktuellen Chromium-Browser. Die getesteten Offline-Lern- und Lösefunktionen benötigen weder Installation noch Internet. Die Oberfläche unterstützt Englisch und vereinfachtes Chinesisch. Für die modulare Entwicklung stellen Sie `dist/` mit Python 3 bereit.
+
+Beim ersten Start ist Englisch voreingestellt; die Sprachwahl bleibt bei verfügbarem Browserspeicher erhalten.
 
 ```sh
 python3 -m http.server 8000 --directory dist

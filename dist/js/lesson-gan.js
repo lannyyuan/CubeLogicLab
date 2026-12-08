@@ -1,4 +1,4 @@
-import { readGanMessage, sendGanMessage, serialDelta } from './gan-lesson-channel.js?v=0.6.10';
+import { readGanMessage, sendGanMessage, serialDelta } from './gan-lesson-channel.js?v=0.6.11';
 
 export function attachGanLesson({ decode, applyMove, update, solution }) {
   if (window.parent === window || location.origin === 'null') return;

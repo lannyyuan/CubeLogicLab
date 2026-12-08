@@ -8,13 +8,15 @@
 
 Un laboratorio interactivo para explorar la lógica del cubo y el razonamiento espacial mediante el juego. Comprende cómo caminos distintos llegan al mismo estado resuelto, en vez de limitarte a seguir movimientos.
 
-[Probar en línea](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[Probar en línea](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## Inicio rápido
 
 Descarga el archivo HTML único y ábrelo en un navegador Chromium actualizado. Las funciones de aprendizaje y resolución sin conexión que se han probado no requieren instalación ni Internet. La interfaz está en inglés y chino simplificado. Para desarrollo modular, sirve `dist/` con Python 3.
+
+El idioma inicial es el inglés; se conserva la elección si el almacenamiento del navegador está disponible.
 
 ```sh
 python3 -m http.server 8000 --directory dist

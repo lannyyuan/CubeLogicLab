@@ -2,13 +2,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {chromium}=require(process.env.CUBE_PLAYWRIGHT||'playwright');
 const input=process.argv[2];assert(input);
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cube-single-'));
-const target=path.join(dir,'CubeLogicLab-v0.6.10.html');fs.copyFileSync(input,target);assert.deepEqual(fs.readdirSync(dir),[path.basename(target)]);
+const target=path.join(dir,path.basename(input));fs.copyFileSync(input,target);assert.deepEqual(fs.readdirSync(dir),[path.basename(target)]);
 const browser=await chromium.launch();try{
  const ctx=await browser.newContext({offline:true,viewport:{width:1440,height:950},reducedMotion:'reduce'});
  const errors=[],external=[],consoleErrors=[];
  ctx.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
  const p=await ctx.newPage();p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});p.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());console.log('CONSOLE ERROR',m.text().slice(0,400))}});
  await p.goto(pathToFileURL(target).href);await p.waitForFunction(()=>window.cubeLogic&&window.cubeDistance);
+ assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
+ console.log('PASS new profile defaults to English');
  console.log('OPEN',await p.evaluate(()=>({origin:window.origin,loc:location.origin,secure:isSecureContext})));
  await p.waitForFunction(()=>{const s=cubeDistance.snapshot();return !s.job&&s.stats.completed>0},null,{timeout:45000});
  let s=await p.evaluate(()=>cubeDistance.snapshot());console.log('HUD',JSON.stringify(s.entry),JSON.stringify(s.stats));
@@ -17,7 +19,7 @@ const browser=await chromium.launch();try{
  const before=await p.evaluate(()=>cubeLogic.state());await p.click('#helpToggle');assert.equal(await p.locator('#ksSheet button').count(),18);
  for(const k of 'qwertyasdfghzxcvbn'){const n=await p.evaluate(()=>cubeLogic.history().length);await p.keyboard.press(k);assert.equal(await p.evaluate(()=>cubeLogic.history().length),n+1)}
  assert.equal(await p.evaluate(()=>cubeLogic.state()),before);await p.keyboard.press('Escape');assert(!await p.locator('#helpDock').isVisible());
- await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'zh-CN');
+ await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'zh-CN');await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
  console.log('PASS 18-key map, history and bilingual switch');
  await p.evaluate(()=>cubeLogic.loadActual(CubeModel.applyMoves(CubeModel.solvedState(CubeModel.PUBLIC_SCHEME),"R U F L").join('')));
  await p.click('#solveBoth');await p.waitForFunction(()=>!document.querySelector('#solveBoth').disabled&&cubeLogic.comparison()?.routes.length===3,null,{timeout:90000});
@@ -26,6 +28,7 @@ const browser=await chromium.launch();try{
  const f=await (await p.locator('#lessonFrame').elementHandle()).contentFrame();
  await f.waitForFunction(()=>window.solutionLesson?.snapshot(),null,{timeout:30000});
  await f.waitForFunction(()=>solutionLesson.snapshot().steps?.length>0,null,{timeout:30000});
+ assert.equal(await f.evaluate(()=>document.documentElement.lang),'en');
  console.log('LESSON',await f.evaluate(()=>({origin:window.origin,loc:location.origin,steps:solutionLesson.snapshot().steps.length})));
  await f.click('#back');await p.waitForFunction(()=>document.querySelector('#lessonFrame').hidden);
  console.log('PASS embedded lesson handoff, worker, return to lab');
@@ -36,11 +39,19 @@ const browser=await chromium.launch();try{
  assert.deepEqual(await p.evaluate(()=>({state:cubeLogic.state(),nodes:cubeLogic.history().length})),saved);
  console.log('PASS case code export and validated reimport');
  await p.setViewportSize({width:375,height:812});await p.click('#helpToggle');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);assert((await p.locator('#helpDock').boundingBox()).height<=.44*812+2);
- await p.click('#closeHelp');await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
+ await p.click('#closeHelp');await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'zh-CN');await p.click('#languageToggle');assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
  await p.click('#learn');await f.waitForFunction(()=>window.solutionLesson?.snapshot());assert.equal(await f.evaluate(()=>document.documentElement.scrollWidth),375);
  console.log('PASS mobile width and embedded lesson layout');
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  console.log('PASS no HTTP requests, no page errors');
  await ctx.close();
+ const prefs=await browser.newContext({offline:true});
+ await prefs.addInitScript(()=>{try{localStorage.setItem('cube-logic-language','zh-CN')}catch{}});
+ const q=await prefs.newPage();await q.goto(pathToFileURL(target).href);await q.waitForFunction(()=>window.cubeLogic);
+ assert.equal(await q.evaluate(()=>document.documentElement.lang),'zh-CN');
+ await q.click('#learn');const l=await (await q.locator('#lessonFrame').elementHandle()).contentFrame();
+ await l.waitForFunction(()=>!!window.solutionLesson);
+ assert.equal(await l.evaluate(()=>document.documentElement.lang),'zh-CN');
+ await prefs.close();console.log('PASS stored Chinese honored in Lab and Learn');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,7 +1,7 @@
-import {connectGanCube} from '../vendor/gan/gan-web-bluetooth.mjs?v=0.6.10';
-import {serialDelta} from './gan-lesson-channel.js?v=0.6.10';
-import {publishGan} from './lesson-shell.js?v=0.6.10';
-import {calibrationEditor} from './gan-calibration.js?v=0.6.10';
+import {connectGanCube} from '../vendor/gan/gan-web-bluetooth.mjs?v=0.6.11';
+import {serialDelta} from './gan-lesson-channel.js?v=0.6.11';
+import {publishGan} from './lesson-shell.js?v=0.6.11';
+import {calibrationEditor} from './gan-calibration.js?v=0.6.11';
 
 const $=id=>document.getElementById(id);
 const api=window.cubeLogic;

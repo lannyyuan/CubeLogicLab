@@ -1,4 +1,4 @@
-import {moves, inverse, same, tr} from './lesson-moves.js?v=0.6.10';
+import {moves, inverse, same, tr} from './lesson-moves.js?v=0.6.11';
 
 export function random(seed) {
   let n=seed>>>0;

@@ -2,7 +2,7 @@
 
 ## Run the application
 
-Open the released `CubeLogicLab-v0.6.10.html` in a current Chromium browser. The standalone file contains the Lab, Learning, Chinese/English UI, scripts, CSS, workers, pruning tables and license notices. The tested offline functions require no other files.
+Open the released `CubeLogicLab-v0.6.11.html` in a current Chromium browser. The standalone file contains the Lab, Learning, Chinese/English UI, scripts, CSS, workers, pruning tables and license notices. The tested offline functions require no other files.
 
 For modular development, run `python3 -m http.server 8000 --directory dist` from the repository root and visit http://localhost:8000/. Web Bluetooth requires a supported device, browser and secure context. This release does not assert hardware compatibility for all platforms.
 
@@ -15,7 +15,7 @@ npm ci
 npm run build
 ```
 
-The build embeds the existing, checked-in distribution without rebuilding the solvers. It does not need a private development folder. The output is `CubeLogicLab-v0.6.10.html`. A clean build is deterministic for the same input bytes and esbuild version.
+The build embeds the existing, checked-in distribution without rebuilding the solvers. It does not need a private development folder. The output is `CubeLogicLab-v0.6.11.html`. A clean build is deterministic for the same input bytes and esbuild version.
 
 ## Rebuild the LBL and CFOP bundles
 

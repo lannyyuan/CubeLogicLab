@@ -8,13 +8,15 @@
 
 キューブの論理と空間推論を遊びながら探究する対話型ラボです。手順をなぞるだけでなく、異なる経路が同じ完成状態に至る仕組みを理解できます。
 
-[オンラインで試す](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[オンラインで試す](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## クイックスタート
 
 単一の HTML ファイルをダウンロードし、最新の Chromium 系ブラウザーで開いてください。検証済みのオフライン学習・求解機能にはインストールやネット接続が不要です。UI は簡体字中国語と英語に対応しています。モジュール版の開発では Python 3 で `dist/` を配信します。
+
+初回起動時は英語が既定で、ブラウザーの保存機能が使える場合は言語設定を保持します。
 
 ```sh
 python3 -m http.server 8000 --directory dist

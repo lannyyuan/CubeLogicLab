@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11
+
+- English is the default for new browser profiles in Lab and Learn; existing saved Chinese preferences are honored.
+- Rebuild the standalone bilingual HTML for this version. No solver or GAN algorithm changes.
+
 ## 0.6.10
 
 - Interactive eighteen-key reference for nine cube layers, with live rotation feedback.

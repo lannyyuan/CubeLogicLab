@@ -8,13 +8,15 @@
 
 놀이를 통해 큐브 논리와 공간 추론을 탐구하는 대화형 실험실입니다. 단순히 순서를 따라 하는 대신 서로 다른 경로가 같은 완성 상태에 도달하는 이유를 이해하세요.
 
-[온라인 체험](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[온라인 체험](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## 빠른 시작
 
 단일 HTML 파일을 내려받아 최신 Chromium 브라우저에서 여세요. 검증된 오프라인 학습 및 풀이 기능에는 설치나 인터넷 연결이 필요하지 않습니다. UI는 영어와 중국어 간체를 지원합니다. 모듈 개발 시 Python 3으로 `dist/`를 제공하세요.
+
+첫 실행의 기본 언어는 영어이며 브라우저 저장소를 사용할 수 있으면 언어 선택을 유지합니다.
 
 ```sh
 python3 -m http.server 8000 --directory dist

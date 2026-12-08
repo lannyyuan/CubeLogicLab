@@ -8,13 +8,15 @@
 
 一個透過探索與遊戲學習魔方邏輯與空間推理的互動實驗室。理解不同路徑如何抵達同一還原狀態，而不只是照著步驟操作。
 
-[線上體驗](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.10.html](CubeLogicLab-v0.6.10.html)
+[線上體驗](https://cube-logic-lab.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## 快速開始
 
 下載單一 HTML 檔案，以目前版本的 Chromium 瀏覽器開啟。已測試的離線學習與求解功能無須安裝或連線。介面支援簡體中文與英文。模組化開發時，使用 Python 3 提供 `dist/` 目錄。
+
+首次開啟預設英文；瀏覽器儲存可用時保留使用者選擇的中英文偏好。
 
 ```sh
 python3 -m http.server 8000 --directory dist

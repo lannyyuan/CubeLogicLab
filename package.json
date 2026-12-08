@@ -1,11 +1,11 @@
 {
   "name": "cube-logic-lab",
-  "version": "0.6.10",
+  "version": "0.6.11",
   "private": true,
   "scripts": {
-    "build": "node tools/build-single.cjs dist CubeLogicLab-v0.6.10.html assets/logo.png",
+    "build": "node tools/build-single.cjs dist CubeLogicLab-v0.6.11.html assets/logo.png",
     "build:solvers": "node tools/build-lbl.cjs && node tools/build-cfop.cjs",
-    "test": "node tests/single.e2e.cjs CubeLogicLab-v0.6.10.html"
+    "test": "node tests/single.e2e.cjs CubeLogicLab-v0.6.11.html"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
