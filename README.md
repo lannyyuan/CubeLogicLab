@@ -2,19 +2,21 @@
 
 # Cube Logic Lab
 
+[**v0.6.12 · R12.2**](https://github.com/lannyyuan/CubeLogicLab/releases/tag/v0.6.12)
+
 **Play. Reason. Discover.**
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Русский](README.ru.md)
 
 Turn a 3×3 cube and watch the same move in the nine rings and the 3D view. Compare three solutions from one starting position, then practice a chapter with a virtual or connected cube.
 
-[Try online](https://cube.lanny-aistudio.chatgpt.site/) · [Offline HTML · 0.6.12](CubeLogicLab-v0.6.12.html) · [GAN calibration](#gan-calibration) · [Changelog](CHANGELOG.md)
+[Try online](https://cube.lanny-aistudio.chatgpt.site/) · [Offline HTML · 0.6.12](https://github.com/lannyyuan/CubeLogicLab/releases/download/v0.6.12/CubeLogicLab-v0.6.12.html) · [GAN calibration](#gan-calibration) · [Changelog](CHANGELOG.md)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## Start
 
-For GAN, open the [HTTPS app](https://cube.lanny-aistudio.chatgpt.site/) in a browser with Web Bluetooth. For offline practice, download the [standalone HTML](https://github.com/lannyyuan/CubeLogicLab/raw/refs/heads/main/CubeLogicLab-v0.6.12.html) and open it in Chromium. The interface starts in English and remembers your choice of English or Simplified Chinese when browser storage is available.
+For GAN, open the [HTTPS app](https://cube.lanny-aistudio.chatgpt.site/) in a browser with Web Bluetooth. For offline practice, download the [standalone HTML](https://github.com/lannyyuan/CubeLogicLab/releases/download/v0.6.12/CubeLogicLab-v0.6.12.html) and open it in Chromium. The interface starts in English and remembers your choice of English or Simplified Chinese when browser storage is available.
 
 To run the modular app locally, start this command in the repository root and visit [localhost](http://localhost:8000/).
 

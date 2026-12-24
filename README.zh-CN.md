@@ -2,19 +2,21 @@
 
 # Cube Logic Lab
 
+[**v0.6.12 · R12.2**](https://github.com/lannyyuan/CubeLogicLab/releases/tag/v0.6.12)
+
 **Play. Reason. Discover.** — 玩耍、推理、发现。
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Русский](README.ru.md)
 
 一个通过探索与游戏学习魔方逻辑和空间推理的交互式实验室。发现不同路径如何抵达同一复原状态，而不只是照着步骤操作。
 
-[在线体验](https://cube.lanny-aistudio.chatgpt.site/) · [离线版 0.6.12](CubeLogicLab-v0.6.12.html) · [GAN 校对指南](#gan-校对指南) · [更新记录](CHANGELOG.md)
+[在线体验](https://cube.lanny-aistudio.chatgpt.site/) · [离线版 0.6.12](https://github.com/lannyyuan/CubeLogicLab/releases/download/v0.6.12/CubeLogicLab-v0.6.12.html) · [GAN 校对指南](#gan-校对指南) · [更新记录](CHANGELOG.md)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
 ## 快速开始
 
-连接 GAN 时，请用支持 Web Bluetooth 的浏览器打开 [HTTPS 在线版](https://cube.lanny-aistudio.chatgpt.site/)。离线练习可[下载单文件 HTML](https://github.com/lannyyuan/CubeLogicLab/raw/refs/heads/main/CubeLogicLab-v0.6.12.html)，用 Chromium 打开。首次启动默认为英文，切换到简体中文后，浏览器会在本地存储可用时记住选择。
+连接 GAN 时，请用支持 Web Bluetooth 的浏览器打开 [HTTPS 在线版](https://cube.lanny-aistudio.chatgpt.site/)。离线练习可[下载单文件 HTML](https://github.com/lannyyuan/CubeLogicLab/releases/download/v0.6.12/CubeLogicLab-v0.6.12.html)，用 Chromium 打开。首次启动默认为英文，切换到简体中文后，浏览器会在本地存储可用时记住选择。
 
 本地开发时，在仓库根目录运行以下命令，再打开 [localhost](http://localhost:8000/)。
 
