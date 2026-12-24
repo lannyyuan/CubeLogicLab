@@ -1,5 +1,7 @@
-import { attachGanLesson } from './lesson-gan.js?v=0.6.11';
-import { flow } from './lesson-moves.js?v=0.6.11';
+import { attachGanLesson } from './lesson-gan.js?v=0.6.12-r2';
+import { sendGanMessage } from './gan-lesson-channel.js?v=0.6.12-r1';
+import {stageChapters} from './lesson-stage-data.js?v=0.6.12-r5';
+import { flow } from './lesson-moves.js?v=0.6.12';
 
 export function createLesson(config) {
 let extension=null;
@@ -24,7 +26,7 @@ function equalPiece(a,b,p){return p.stickers.every(i=>a.indexOf(i)===b.indexOf(i
 function changed(a,b){return mobile.filter(p=>!equalPiece(a,b,p))}
 function metrics(fs){const net=changed(fs[0],fs.at(-1)),borrow=mobile.filter(p=>equalPiece(fs[0],fs.at(-1),p)&&fs.some(f=>!equalPiece(fs[0],f,p)));return {net,borrow,protected:mobile.filter(p=>equalPiece(fs[0],fs.at(-1),p)),counts:fs.map(f=>borrow.filter(p=>!equalPiece(fs[0],f,p)).length)}}
 const formulaFrames=frames(ids,FORM),formulaMetrics=metrics(formulaFrames);
-const initial=()=>({base:ids,moves:[config.first],progress:0,mode:'lesson',layers:{impact:true,protect:false,trace:false},selected:null,group:null,guess:null,score:null,skip:false,yaw:(M.VIEW_YAW??Math.PI/4),pitch:(M.VIEW_PITCH??Math.PI/6),viewBasis:viewBasis(colors),orbit:false,speed:.5,error:null,last:null,focusStep:null});
+const initial=()=>({base:ids,moves:[config.first],progress:0,mode:'lesson',layers:{impact:true,protect:false,trace:false},selected:null,group:null,guess:null,score:null,skip:false,yaw:(M.VIEW_YAW??Math.PI/4),pitch:(M.VIEW_PITCH??Math.PI/6),viewBasis:viewBasis(colors),orbit:false,error:null,last:null,focusStep:null});
 let S=initial(),undos=[],redos=[],playing=false,raf=0,lastTime=0,hoverMove=null,hoverGroup=null,gesture=null,thumbLang='',revealUntil=null;
 const gan={status:'waiting',stickers:null,move:null,following:true};
 const colorKey=values=>values.sort().join('');
@@ -48,7 +50,7 @@ function resetCamera(){
  S.yaw=(M.VIEW_YAW??Math.PI/4);S.pitch=(M.VIEW_PITCH??Math.PI/6);S.viewBasis=viewBasis(colors);
 }
 function followPhysical(){
- pause();
+ if(playing)pause();
  colors=gan.palette;
  resetCamera();
  Object.assign(S,{base:gan.stickers,moves:[config.first],progress:0,mode:'lesson',selected:null,group:null,
@@ -57,10 +59,10 @@ function followPhysical(){
 }
 function exploreLocally(){if(gan.stickers)gan.following=false}
 const snapshot=()=>clone(S);function checkpoint(){undos.push(snapshot());if(undos.length>100)undos.shift();redos=[]}
-function pause(){extension?.pause?.();playing=false;revealUntil=null;cancelAnimationFrame(raf);raf=0}
+function pause(){visual.cancel();extension?.pause?.();playing=false;revealUntil=null;cancelAnimationFrame(raf);raf=0}
 function change(fn,local=true){pause();if(local)exploreLocally();checkpoint();fn();render()}
-function undo(){if(!undos.length||extension?.allowHistory?.()===false)return;pause();exploreLocally();redos.push(snapshot());S=undos.pop();render()}
-function redo(){if(!redos.length||extension?.allowHistory?.()===false)return;pause();exploreLocally();undos.push(snapshot());S=redos.pop();render()}
+function undo(){if(extension?.history?.(-1))return;if(!undos.length||extension?.allowHistory?.()===false)return;pause();exploreLocally();redos.push(snapshot());S=undos.pop();render()}
+function redo(){if(extension?.history?.(1))return;if(!redos.length||extension?.allowHistory?.()===false)return;pause();exploreLocally();undos.push(snapshot());S=redos.pop();render()}
 const fs=()=>frames(S.base,S.moves),step=()=>Math.min(S.moves.length,Math.floor(S.progress+1e-8)),state=()=>S.override||fs()[step()],fraction=()=>Math.max(0,S.progress-step());
 function context(){let i=S.guess!==null?Math.min(step(),S.moves.length-1):fraction()>0?step():Math.max(0,step()-1);if(!S.moves.length)return null;if(S.focusStep!==null&&S.focusStep!==undefined)i=S.focusStep;let f=fs();return {i,move:S.moves[i],before:f[i],after:f[i+1],affected:changed(f[i],f[i+1])}}
 function nameAt(state,p){return [...byPos.get(key(pos(state,p).p))].map(i=>M.FACES[Math.floor(i/9)]).sort((a,b)=>'UDFBRL'.indexOf(a)-'UDFBRL'.indexOf(b)).join('')}
@@ -79,12 +81,21 @@ function renderCube(st,move=null,f=0,opts={}){
  for(const slot of pieces){
   const p=slot.p,identity=byId.get(owner[st[slot.stickers[0]]]),id=identity.id;
   for(const normal of Object.values(M.FACE_NORMAL)){
-   const n=transform(normal,p);if(camera(pose(n),yaw,pitch)[2]<.0001)continue;
+   const n=transform(normal,p);// Perspective visibility uses the same camera distance as the material.
+   const facing=camera(pose(n),yaw,pitch)[2];
+   if(facing<.0001)continue;
    const i=slot.stickers.find(i=>same(M.GEOM[i].n,normal)),t=normal[0]?[0,1,0]:[1,0,0],u=cross(normal,t);
    const center=add(p,scale(normal,.48)),corners=size=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>transform(add(center,add(scale(t,a*size),scale(u,b*size))),p));
    const depth=camera(pose(transform(center,p)),yaw,pitch)[2],points=size=>corners(size).map(x=>xy(projectHere(x))).join(' ');
    polys.push({z:depth,html:'<polygon points="'+points(.49)+'" fill="#090e15" stroke="#090e15" stroke-width="1.4"/>'});
-   if(i===undefined)continue;
+   if(i===undefined||facing<1.48/9)continue;
+   if(opts.mark && !thumb){
+     const mark=opts.mark(st[i],i);
+     if(mark){
+       const [x,y]=projectHere(transform(center,p));
+       polys.push({z:depth+.002,html:'<g pointer-events="none" transform="translate('+x+' '+y+')">'+mark+'</g>'});
+     }
+   }
    let stroke='#101620',sw=1.2,dash='',opacity=1,classes='sticker';
    if(!thumb||opts.emphasis||opts.secondary){
     if(opts.dim?.has(id)){opacity=.23;classes+=' chapter-dim'}
@@ -125,7 +136,26 @@ function renderCube(st,move=null,f=0,opts={}){
  }
  return html
 }
-function drawCube(){const c=context(),f=fraction(),m=S.moves[step()];$('cube').innerHTML=renderCube(state(),m,f,{ctx:c,fm:S.mode==='formula'?metrics(fs()):null,start:S.base,...extension?.view?.()});$('cube').dataset.angle=String(m?angle(m)*f*180/Math.PI:0);$('cube').dataset.state=state().map(i=>colors[i]).join('')}
+CubeView.menu(document.querySelector('.workspace'));
+const coat=CubeView.surface($('cube'),63,151);
+const visual=CubeView.motion(drawCube);
+function animateMove(before,move,physical=false){
+ if(!before||!same(turn(before,move),state())){visual.cancel();return}
+ visual.push({before,move,physical})
+}
+function drawCube(){
+ const svg=$('cube'),a=visual.current,st=state(),source=a?.before||st;
+ const f=a?.f??fraction(),m=a?.move||S.moves[step()],opts={ctx:context(),fm:S.mode==='formula'?metrics(fs()):null,start:S.base,...extension?.view?.()};
+ const theta=m?angle(m)*f:0,actual=st.map(i=>colors[i]).join('');
+ svg.innerHTML=renderCube(source,m,f,opts);
+ coat?.(source.map(i=>colors[i]).join(''),v=>camera(opts.pose?opts.pose(v):v,S.yaw,S.pitch),m?M.FACE_NORMAL[m[0]]:undefined,1,theta);
+ svg.dataset.angle=String(theta*180/Math.PI);
+ svg.dataset.state=actual;
+ svg.dataset.displayed=a||f?'':actual;
+ if(!a&&!f)svg.dispatchEvent(new Event('cube-settled'))
+}
+window.addEventListener('lab-hide',()=>{pause();render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)visual.finish()});
 function text(id,zh,en){$(id).textContent=tr(zh,en)}
 function html(id,v){$(id).innerHTML=v}
 function displayMove(m){return m.replace("'","′")}
@@ -140,32 +170,38 @@ function renderGan(){
   paused:tr('已保留上次状态。请返回实验室检查连接。','The last state is kept. Return to the Lab to check the connection.'),
   live:gan.following?tr('课程以实体状态为起点。使用转动或播放控件可切换到本地探索。','The lesson starts from the physical state. Turn or play to explore locally.'):
    tr('正在本地探索。实体转动仍在后台同步。','Exploring locally. Physical turns keep syncing in the background.')};
+ if(gan.link==='lost')labels.paused=tr('GAN 蓝牙已断开','GAN Bluetooth disconnected');
+ if(gan.link==='retry')labels.waiting=tr('GAN 已断开 · 正在重连','GAN disconnected · reconnecting');
+ if(gan.link==='changed')labels.paused=tr('GAN 已连接 · 局面待确认','GAN connected · verify position');
+ if(live&&gan.health==='silent')labels.live=tr('GAN 蓝牙已连接 · 未收到局面','GAN connected · no state reply');
+ if(live&&gan.health==='checking')labels.live=tr('正在读取实体局面…','Checking physical cube…');
+ if(live&&gan.health==='confirmed')labels.live=tr('GAN 实体局面已核对','GAN position confirmed');
  $('lessonGan').dataset.status=gan.status;
  if($('lessonGanStatus').textContent!==labels[gan.status])$('lessonGanStatus').textContent=labels[gan.status];
  $('lessonGanMove').textContent=live&&gan.move?tr('最近转动 '+displayMove(gan.move),'Last turn '+displayMove(gan.move)):'';
  $('lessonGanHint').textContent=window.parent===window?tr('从实验室打开本课以同步 GAN。','Open this lesson from the Lab to sync GAN.'):hints[gan.status];
- $('lessonGanFollow').hidden=!live;
- $('lessonGanFollow').textContent=gan.following?tr('本地探索','Explore locally'):tr('跟随 GAN','Follow GAN');
+ $('lessonGanFollow').hidden=!live&&gan.link!=='changed'&&gan.link!=='lost';
+ if(!live){$('lessonGanFollow').textContent=gan.link==='changed'?tr('确认局面','Verify position'):tr('重新连接 GAN','Reconnect GAN');return}
+ $('lessonGanFollow').textContent=gan.following?tr('虚拟示范','Virtual demo'):tr('回到 GAN','Back to GAN');
 }
 function render(){
  const c=context(),f=fs(),met=metrics(f),formula=S.mode==='formula',affected=c?.affected||[],corners=affected.filter(p=>p.type==='corner').length,edges=affected.filter(p=>p.type==='edge').length,still=mobile.length-affected.length;
  text('back','← 返回实验室','← Back to Lab');
  $('cube').setAttribute('aria-label',tr('可交互魔方','Interactive cube'));
- $('speed').setAttribute('aria-label',tr('播放速度','Playback speed'));
  $('progress').setAttribute('aria-label',tr('步骤进度','Step progress'));
  renderGan();
  text('title',...config.title);text('subtitle',...config.subtitle);
  text('modeTag',formula?'公式探索':S.mode==='practice'?'目标练习':'单步探索',formula?'Formula lab':S.mode==='practice'?'Target practice':'Single turn');
  text('insightTitle','看懂变换','Understand the turn');text('formulaTitle','借出—归还','Borrow & return');text('practiceTitle','先猜后看','Predict, then reveal');
  text('cubehint',S.orbit?'拖动任意位置旋转视角':'拖动右面或顶面转层 · 右键/Shift 拖动旋转视角',S.orbit?'Drag anywhere to orbit':'Drag R or U face to turn · right-drag/Shift-drag to orbit');
- $('syllabus').innerHTML='<h2>'+tr('课程目录','Course outline')+'</h2><div class="chapter">'+tr('1. 认识变换','1. Understand moves')+'</div><div class="active">'+tr('1.2 基本转动：R','1.2 Basic turn: R')+'</div>'+[['2. 十字','2. Cross'],['3. 底层角','3. First-layer corners'],['4. 中层棱','4. Middle edges'],['5. 顶层十字','5. Top cross'],['6. 顶层角与棱','6. Top corners and edges']].map((x,i)=>'<a class="chapter stage-demo" id="chapter-'+(i+2)+'" data-stage-demo="'+(i+2)+'" href="#chapter-'+(i+2)+'">'+tr(...x)+'<small>'+tr('原理与逐步演示','Principles and guided demo')+'</small></a>').join('');
+ $('syllabus').innerHTML='<h2>'+tr('课程目录','Course outline')+'</h2><div class="chapter">'+tr('1. 认识变换','1. Understand moves')+'</div><div class="active">'+tr('1.2 基本转动：R','1.2 Basic turn: R')+'</div>'+stageChapters.map(({title:x},i)=>'<a class="chapter stage-demo" id="chapter-'+(i+2)+'" data-stage-demo="'+(i+2)+'" href="#chapter-'+(i+2)+'">'+tr(...x)+'<small>'+tr('原理与逐步演示','Principles and guided demo')+'</small></a>').join('');
  const layerNames={impact:tr('高亮影响','Impact'),protect:tr('保护区','Protected'),trace:tr('轨迹','Trace')};
  html('layers',Object.entries(layerNames).map(([k,v])=>'<button data-layer="'+k+'" aria-pressed="'+S.layers[k]+'">'+v+'</button>').join(''));
  html('cards',(c?.move[0]==='U'?[...config.cards,'U',"U'",'U2']:config.cards).map(m=>'<button data-move="'+m+'" aria-pressed="'+(S.last===m||c?.move===m)+'"><strong>'+displayMove(m)+'</strong><small>CIS '+CIS[m]+'</small></button>').join(''));
  $('cards').querySelectorAll('button').forEach(b=>{b.onpointerenter=()=>{hoverMove=b.dataset.move;drawCube()};b.onpointerleave=()=>{hoverMove=null;drawCube()};b.onfocus=()=>{hoverMove=b.dataset.move;drawCube()};b.onblur=()=>{hoverMove=null;drawCube()};b.onclick=()=>{hoverMove=null;perform(b.dataset.move)}});
  $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>change(()=>S.layers[b.dataset.layer]=!S.layers[b.dataset.layer],false));
  text('play',playing?'Ⅱ 暂停':'▶ 播放',playing?'Ⅱ Pause':'▶ Play');text('prev','← 上一步','← Prev');text('next','下一步 →','Next →');text('undo','撤销','Undo');text('redo','重做','Redo');text('before','前','Before');text('after','后','After');text('orbitMode',S.orbit?'视角模式':'转层模式',S.orbit?'Orbit mode':'Turn mode');text('resetView','复位视角','Reset view');
- $('undo').disabled=!undos.length;$('redo').disabled=!redos.length;$('prev').disabled=S.progress<=0;$('next').disabled=S.progress>=S.moves.length;$('speed').value=S.speed===1?'1':String(S.speed).replace(/^0/,'');$('progress').max=S.moves.length;$('progress').value=S.progress;
+ $('undo').disabled=!undos.length;$('redo').disabled=!redos.length;$('prev').disabled=S.progress<=0;$('next').disabled=S.progress>=S.moves.length;$('progress').max=S.moves.length;$('progress').value=S.progress;
  text('stepText','第 '+step()+' / '+S.moves.length+' 步'+(fraction()>0?' · '+Math.round(Math.abs(angle(S.moves[step()])*fraction()*180/Math.PI))+'°':''), 'Step '+step()+' / '+S.moves.length+(fraction()>0?' · '+Math.round(Math.abs(angle(S.moves[step()])*fraction()*180/Math.PI))+'°':''));
  html('steps',S.moves.map((m,i)=>'<button data-step="'+(i+1)+'" aria-pressed="'+(c?.i===i)+'">'+displayMove(m)+'</button>').join(''));
  $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>jump(+b.dataset.step));
@@ -196,47 +232,91 @@ function render(){
  if($('recoverGoal'))$('recoverGoal').onclick=()=>recover(true);
  text('footer','状态模型与配色：CubeModel · 本地离线运行 · 中间角度不提交状态','State and palette: CubeModel · Offline · Fractional angles do not commit state');
  extension?.render?.();
+ if(gan.health==='lag'&&isPhysical()){
+  $('lessonGanHint').textContent=tr('动作已收到，只需刷新画面。','Move received. Refresh the display only.');
+  const refresh=document.body.dataset.lessonKind==='little'?$('littleVerify'):$('lessonGanFollow');
+  refresh.hidden=false;refresh.disabled=false;refresh.textContent=tr('刷新画面','Refresh display');
+ }
+ if(!isPhysical()&&gan.status==='live'&&document.body.dataset.lessonKind!=='little'){
+  $('lessonGanStatus').textContent=tr('GAN 已连接 · 本地探索','GAN connected · local view');
+  $('lessonGanHint').textContent=tr('虚拟示范 · 实物转动仍在后台记录。','Virtual demo · physical moves are recorded separately.');
+ }
  window.dispatchEvent(new Event('lesson-render'));
  drawCube()
 }
 function pick(id){if(extension?.pick?.(id))return;change(()=>{if(S.guess!==null){const i=S.guess.indexOf(id);if(i<0)S.guess.push(id);else S.guess.splice(i,1)}else{S.selected=S.selected===id?null:id;S.layers.trace=!!S.selected}},false)}
-function jump(n){change(()=>{S.focusStep=null;S.progress=Math.max(0,Math.min(S.moves.length,n));S.guess=null;S.score=null})}
+function jump(n){
+ const start=S.progress,before=state(),target=Math.max(0,Math.min(S.moves.length,n));
+ const m=S.moves[Math.min(target,start)];
+ pause();exploreLocally();checkpoint();
+ S.focusStep=null;S.progress=target;S.guess=null;S.score=null;
+ if(m && Math.abs(target-start)===1){
+   const inverse=m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
+   animateMove(before,target>start?m:inverse);
+ }
+ render()
+}
 function formulaStart(n=0){change(()=>{S.focusStep=null;S.base=ids.slice();S.moves=FORM.slice();S.progress=n;S.mode='formula';S.layers.protect=true;S.guess=null;S.score=null;S.error=null;S.last=null})}
-function perform(m){if(extension?.perform?.(m))return;if(!Object.hasOwn(CIS,m))return;change(()=>{S.focusStep=null;const b=state();if(S.mode==='practice'&&!S.error){const target=turn(b,config.practice.target);S.error=m===config.practice.example?{before:b,target}:null;S.base=b;S.moves=[m];S.progress=1;S.last=m;if(m!==config.practice.example&&m!==config.practice.target)S.mode='lesson'}else{S.base=b;S.moves=[m];S.progress=1;S.last=m;S.mode='lesson';S.error=null}S.guess=null;S.score=null})}
+function perform(m){if(extension?.perform?.(m))return;if(!Object.hasOwn(CIS,m))return;
+ if(playing)pause();
+ exploreLocally();checkpoint();
+ const before=state();
+ S.focusStep=null;const b=before;if(S.mode==='practice'&&!S.error){const target=turn(b,config.practice.target);S.error=m===config.practice.example?{before:b,target}:null;S.base=b;S.moves=[m];S.progress=1;S.last=m;if(m!==config.practice.example&&m!==config.practice.target)S.mode='lesson'}else{S.base=b;S.moves=[m];S.progress=1;S.last=m;S.mode='lesson';S.error=null}S.guess=null;S.score=null;
+ animateMove(before,m);render()
+}
 function recover(goal){change(()=>{S.focusStep=null;const wrong=state(),m=goal?'U2':"U'";const result=turn(wrong,m);if(!same(result,goal?S.error.target:S.error.before))throw Error('Invalid recovery');S.base=wrong;S.moves=[m];S.progress=1;S.last=goal?'U2':null;S.error=null})}
 function next(){if(step()>=S.moves.length)return;if(!S.skip&&fraction()===0&&S.guess===null){change(()=>{S.focusStep=null;S.guess=[];S.score=null});return}if(S.guess!==null)return;jump(Math.min(step()+1,S.moves.length))}
-function tick(t){if(!playing)return;if(!lastTime)lastTime=t;let dt=Math.min(50,t-lastTime);lastTime=t;const target=Math.min(S.moves.length,Math.floor(S.progress+1e-7)+1);let next=S.progress+dt*S.speed/700;if(next>=target){S.progress=target;render();if(target>=S.moves.length||!S.skip||target===revealUntil){pause();render();return}}else S.progress=next;drawCube();$('progress').value=S.progress;const f=fraction();text('stepText','第 '+step()+' / '+S.moves.length+' 步','Step '+step()+' / '+S.moves.length);raf=requestAnimationFrame(tick)}
-function play(){if(playing){pause();render();return}if(S.progress>=S.moves.length){change(()=>{S.progress=0;S.score=null})}if(!S.skip&&fraction()===0&&S.guess===null){next();return}if(S.guess!==null)return;exploreLocally();checkpoint();playing=true;lastTime=0;render();if(matchMedia('(prefers-reduced-motion: reduce)').matches){const advance=()=>{if(!playing)return;S.progress=Math.min(S.moves.length,step()+1);if(S.progress>=S.moves.length||!S.skip){pause();render()}else{render();raf=requestAnimationFrame(advance)}};raf=requestAnimationFrame(advance)}else raf=requestAnimationFrame(tick)}
+let stepRate, stepElapsed;
+function tick(t){if(!playing)return;if(!lastTime){lastTime=t;stepRate=CubeView.speed();stepElapsed=fraction()*700/stepRate}stepElapsed+=Math.min(100,Math.max(0,t-lastTime));lastTime=t;const target=Math.min(S.moves.length,Math.floor(S.progress+1e-7)+1);let next=step()+stepElapsed*stepRate/700;if(next>=target-1e-8){stepElapsed=0;stepRate=CubeView.speed();S.progress=target;render();if(target>=S.moves.length||!S.skip||target===revealUntil){pause();render();return}}else S.progress=next;drawCube();$('progress').value=S.progress;const f=fraction();text('stepText','第 '+step()+' / '+S.moves.length+' 步','Step '+step()+' / '+S.moves.length);raf=requestAnimationFrame(tick)}
+function play(){visual.finish();if(playing){pause();render();return}if(S.progress>=S.moves.length){change(()=>{S.progress=0;S.score=null})}if(!S.skip&&fraction()===0&&S.guess===null){next();return}if(S.guess!==null)return;exploreLocally();checkpoint();playing=true;lastTime=0;render();if(CubeView.reduced()){const advance=()=>{if(!playing)return;S.progress=Math.min(S.moves.length,step()+1);if(S.progress>=S.moves.length||!S.skip){pause();render()}else{render();raf=requestAnimationFrame(advance)}};raf=requestAnimationFrame(advance)}else raf=requestAnimationFrame(tick)}
 $('play').onclick=()=>{if(!extension?.play?.())play()};
 $('prev').onclick=()=>{if(!extension?.previous?.())jump(Math.max(0,Math.ceil(S.progress)-1))};
 $('next').onclick=()=>{if(!extension?.next?.())next()};$('undo').onclick=undo;$('redo').onclick=redo;$('before').onclick=()=>change(()=>{S.focusStep=context()?.i||0;S.progress=S.focusStep;S.guess=null;S.score=null});$('after').onclick=()=>change(()=>{S.focusStep=context()?.i||0;S.progress=S.focusStep+1;S.guess=null;S.score=null});
 $('orbitMode').onclick=()=>change(()=>S.orbit=!S.orbit,false);$('resetView').onclick=()=>change(resetCamera,false);
-$('speed').onchange=e=>change(()=>S.speed=+e.target.value,false);$('skip').onchange=e=>change(()=>{S.skip=e.target.checked;if(S.skip)S.guess=null},false);
+$('skip').onchange=e=>change(()=>{S.skip=e.target.checked;if(S.skip)S.guess=null},false);
 $('formulaStart').onclick=()=>formulaStart();$('errorStart').onclick=()=>change(()=>{S.focusStep=null;S.base=turn(ids,config.practice.start.join(' '));S.moves=[config.practice.target];S.progress=0;S.mode='practice';S.error=null;S.last=null;S.guess=null;S.score=null;resetCamera()});
-$('reveal').onclick=()=>{if(S.guess===null)return;pause();exploreLocally();checkpoint();const f=fs(),a=changed(f[step()],f[step()+1]).map(p=>p.id),g=S.guess;S.score={correct:g.filter(x=>a.includes(x)),missed:a.filter(x=>!g.includes(x)),extra:g.filter(x=>!a.includes(x)),total:a.length};S.guess=null;S.focusStep=null;const target=step()+1;if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.progress=target;render();return}playing=true;revealUntil=target;lastTime=0;render();raf=requestAnimationFrame(tick)};
+$('reveal').onclick=()=>{if(S.guess===null)return;pause();exploreLocally();checkpoint();const f=fs(),a=changed(f[step()],f[step()+1]).map(p=>p.id),g=S.guess;S.score={correct:g.filter(x=>a.includes(x)),missed:a.filter(x=>!g.includes(x)),extra:g.filter(x=>!a.includes(x)),total:a.length};S.guess=null;S.focusStep=null;const target=step()+1;if(CubeView.reduced()){S.progress=target;render();return}playing=true;revealUntil=target;lastTime=0;render();raf=requestAnimationFrame(tick)};
 let scrubStarted=false;$('progress').addEventListener('pointerdown',()=>{pause();exploreLocally();checkpoint();scrubStarted=true});$('progress').oninput=e=>{if(!scrubStarted){pause();exploreLocally();checkpoint()}S.focusStep=null;S.progress=+e.target.value;S.guess=null;S.score=null;drawCube();renderGan();text('stepText','第 '+step()+' / '+S.moves.length+' 步 · '+Math.round(Math.abs(angle(S.moves[step()]||'R')*fraction()*180/Math.PI))+'°','Step '+step()+' / '+S.moves.length+' · '+Math.round(Math.abs(angle(S.moves[step()]||'R')*fraction()*180/Math.PI))+'°')};$('progress').onchange=()=>{scrubStarted=false;render()};
 const cube=$('cube');
-cube.onpointerdown=e=>{if(e.pointerType==='mouse'&&![0,2].includes(e.button))return;pause();const el=e.target.closest('[data-piece]');gesture={orbit:S.orbit||e.shiftKey||e.button===2,x:e.clientX,y:e.clientY,face:el?.dataset.face,index:el?+el.dataset.index:null,id:el?.dataset.piece,yaw:S.yaw,pitch:S.pitch};cube.setPointerCapture(e.pointerId)};
+cube.onpointerdown=e=>{if(e.pointerType==='mouse'&&![0,2].includes(e.button))return;visual.finish();pause();const el=e.target.closest('[data-piece]');gesture={orbit:S.orbit||e.shiftKey||e.button===2,x:e.clientX,y:e.clientY,face:el?.dataset.face,index:el?+el.dataset.index:null,id:el?.dataset.piece,yaw:S.yaw,pitch:S.pitch};cube.setPointerCapture(e.pointerId)};
 cube.onpointermove=e=>{if(!gesture)return;let dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if((gesture.orbit||!gesture.face)&&Math.hypot(dx,dy)>5){S.yaw=gesture.yaw-dx*.012;S.pitch=Math.max(-1.5,Math.min(1.5,gesture.pitch+dy*.012));drawCube()}};
 cube.onpointerup=e=>{if(!gesture)return;const g=gesture;gesture=null;const dx=e.clientX-g.x,dy=e.clientY-g.y,len=Math.hypot(dx,dy);if(len<8){if(g.id&&!g.orbit)pick(g.id);return}if(g.orbit||!g.face){const yaw=S.yaw,pitch=S.pitch;S.yaw=g.yaw;S.pitch=g.pitch;change(()=>{S.yaw=yaw;S.pitch=pitch},false);return}if(!(extension?.dragFaces||['R','U']).includes(g.face)||S.guess!==null)return;const axis=M.FACE_NORMAL[g.face],geom=M.GEOM[g.index],p=add(geom.p,scale(geom.n,.5)),pose=extension?.view?.().pose||((v)=>v),a=project(pose(p)),b=project(pose(rotation(p,axis,-.2))),v=[b[0]-a[0],b[1]-a[1]],mag=Math.hypot(...v);if(mag<.01)return;const similarity=(dx*v[0]+dy*v[1])/(len*mag);if(Math.abs(similarity)<(extension?.dragFaces?.length===6?.7:.45))return;const rect=cube.getBoundingClientRect(),half=len>rect.width*.37;const move=g.face+(half?'2':similarity<0?"'":'');if(extension?.dragMove?.(move))return;if(!extension?.perform?.(move,true))perform(move)};
 cube.addEventListener('contextmenu',e=>e.preventDefault());
 cube.onpointercancel=()=>{if(gesture){S.yaw=gesture.yaw;S.pitch=gesture.pitch;gesture=null;render()}};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.selected||S.guess!==null)change(()=>{S.selected=null;S.layers.trace=false;S.guess=null},false);return}if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}return}if(!e.target.closest('input,select,textarea,[contenteditable]')&&extension?.key?.(e))return;if(e.target.closest('button,input,select,a,summary'))return;const map={' ':'play',ArrowLeft:'prev',ArrowRight:'next'};if(map[e.key]){e.preventDefault();$(map[e.key]).click()}else if(e.key==='Home'||e.key==='End'){e.preventDefault();jump(e.key==='Home'?0:S.moves.length)}else if(['y','t','r','e'].includes(e.key.toLowerCase()))perform({y:'R',t:"R'",r:'U',e:"U'"}[e.key.toLowerCase()])});
 window.addEventListener('lesson-language',render);
-window.lessonR={snapshot:()=>snapshot(),state:()=>state().slice(),facts:()=>{const c=context();return {corners:c.affected.filter(p=>p.type==='corner').length,edges:c.affected.filter(p=>p.type==='edge').length,still:mobile.length-c.affected.length,affected:c.affected.map(p=>p.id),net:formulaMetrics.net.length,borrow:formulaMetrics.borrow.length,borrowCounts:formulaMetrics.counts.slice()}},pieces:()=>clone(pieces),dragVector:i=>{const g=M.GEOM[i],p=add(g.p,scale(g.n,.5)),pose=extension?.view?.().pose||((v)=>v),a=project(pose(p)),b=project(pose(rotation(p,g.n,-.2)));return [b[0]-a[0],b[1]-a[1]]}};
+window.lessonR={snapshot:()=>({...snapshot(),speed:CubeView.speed()}),state:()=>state().slice(),facts:()=>{const c=context();return {corners:c.affected.filter(p=>p.type==='corner').length,edges:c.affected.filter(p=>p.type==='edge').length,still:mobile.length-c.affected.length,affected:c.affected.map(p=>p.id),net:formulaMetrics.net.length,borrow:formulaMetrics.borrow.length,borrowCounts:formulaMetrics.counts.slice()}},pieces:()=>clone(pieces),dragVector:i=>{const g=M.GEOM[i],p=add(g.p,scale(g.n,.5)),pose=extension?.view?.().pose||((v)=>v),a=project(pose(p)),b=project(pose(rotation(p,g.n,-.2)));return [b[0]-a[0],b[1]-a[1]]}};
+let localLesson=null;
 $('lessonGanFollow').onclick=()=>{
+ if(gan.health==='lag'&&isPhysical()&&document.body.dataset.lessonKind!=='little'){
+  sendGanMessage(window.parent,'refresh-request');return
+ }
+ if(extension?.toggleGan?.())return;
+ if(gan.status!=='live'){sendGanMessage(window.parent,'connection-request');return}
+ pause();
  gan.following=!gan.following;
- if(gan.following)followPhysical();
+ if(gan.following){
+  localLesson={S:snapshot(),colors,undos,redos,caseId:gan.caseId};
+  followPhysical();
+ }else if(localLesson&&localLesson.caseId===gan.caseId){
+  ({S,colors,undos,redos}=localLesson);localLesson=null;
+ }
  render();
 };
-attachGanLesson({decode:decodeFacelets,applyMove:turn,update({status,stickers,move,facelets,resync}){
- gan.status=status;
+function isPhysical(){return extension?!!extension.physical?.():gan.following}
+attachGanLesson({isPhysical,decode:decodeFacelets,applyMove:turn,update({status,stickers,move,facelets,resync,count,link,health,caseId}){
+ if(health){gan.health=health;render();return}
+ const before=state(),wasPhysical=isPhysical();
+ if(caseId!==undefined)gan.caseId=caseId;
+ if(!move&&wasPhysical)visual.cancel();
+ gan.status=status;gan.link=link;gan.health='';
  if(stickers){
-  gan.stickers=stickers;gan.move=move;
+  gan.stickers=stickers;gan.move=move;gan.count=Number.isSafeInteger(count)?count:0;
   gan.palette=M.CENTERS.flatMap(i=>Array(9).fill(facelets[i]));
-  if(gan.following&&!extension)followPhysical();
+  if(gan.following&&!extension&&(!resync||!same(state(),stickers)||!same(colors,gan.palette)))followPhysical();
  }
  extension?.gan?.({status,stickers,move,facelets,resync});
+ if(move&&wasPhysical&&isPhysical())animateMove(before,move,true);
  render();
 },solution(data){ window.dispatchEvent(new CustomEvent('lesson-plan',{detail:data})); }});
 if(window.parent===window)gan.status='disconnected';
@@ -246,10 +326,11 @@ return {
   get gan() {return gan},
   get colors() {return colors},
   ids,pieces,byId,turn,frames,metrics,changed,equalPiece,rotation,angle,project,dot,displayMove,
-  decodeFacelets,renderCube,drawCube,render,pause,change,checkpoint,undo,redo,jump,resetCamera,stateAt:state,
+  decodeFacelets,renderCube,drawCube,animateMove,render,pause,change,checkpoint,undo,redo,jump,resetCamera,stateAt:state,
   mount(controller,palette=M.solvedState(PUBLIC)) {
     pause();
-    extension=controller;
+    if(extension!==controller)extension?.leave?.();
+    localLesson=null;extension=controller;
     colors=palette;
     S=initial();undos=[];redos=[];hoverMove=null;hoverGroup=null;
     if(!controller&&gan.following&&gan.stickers)followPhysical();

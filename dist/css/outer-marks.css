@@ -1,0 +1,26 @@
+/* Shared switch placement leaves room for the material menu in P2. */
+#lab .markHeading{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:4px}
+#lab .p2pan .markHeading{padding-right:40px}
+#lab .markSwitch{background:transparent;border:none;display:flex;align-items:center;gap:7px;color:#c1cede;font:12px system-ui,sans-serif;white-space:nowrap;min-height:30px;padding:2px 0;cursor:pointer}
+#lab .markSwitch::after{content:"";width:31px;height:18px;border-radius:10px;background:radial-gradient(circle at 9px center,#d8e2f2 6px,transparent 6.5px) #465366}
+#lab .markSwitch[aria-checked=true]::after{background:radial-gradient(circle at 22px center,#102c2a 6px,transparent 6.5px) #61d2b9}
+#lab #ringHost.noMarks .ringPair,#lab #ringHost.noMarks #r path,#lab #cubeMarks[hidden]{display:none}
+#lab .cubeSurface{container-type:inline-size}
+#lab .cubeSurface.withMarks :is(.cubeCoat,#c){transform:scale(var(--mark-scale,.805));transform-origin:center}
+#lab #cubeMarks{position:absolute;inset:0;pointer-events:none;user-select:none}
+#lab #cubeMarks svg{position:absolute;inset:0;height:100%;stroke-width:.65}
+#lab #cubeMarks path{opacity:.78}
+#lab #cubeMarks circle{stroke:#142030}
+#lab .cubePair{display:flex;position:absolute;transform:translate(-50%,-50%);width:16%;height:6.3%;pointer-events:auto;box-shadow:0 2px 6px #0004;border-radius:6px}
+#lab .cubePair button{min-width:0;flex:1;display:grid;place-content:center;cursor:pointer;touch-action:manipulation;padding:0;line-height:1;font:650 clamp(12px,3.15cqw,16px)/1 ui-monospace,monospace;background:#172334f7;color:var(--axis);border:1px solid color-mix(in srgb,var(--axis) 62%,#101620);border-radius:6px 0 0 6px}
+#lab .cubePair button+button{border-left:none;border-radius:0 6px 6px 0}
+#lab .cubePair button.on{background:var(--axis);color:#0e1926}
+#lab :is(.cubePair button,.markSwitch):focus-visible{outline:2px solid white;outline-offset:2px}
+@container (max-width:340px){
+ #lab #labLiveDock #cubeMarks{display:none}
+ #lab #labLiveDock .cubeSurface.withMarks :is(.cubeCoat,#c){transform:none}
+}
+@media(max-width:640px){
+ #lab .cubePair{height:7%;width:16.8%}
+ #lab .markSwitch{min-height:34px}
+}

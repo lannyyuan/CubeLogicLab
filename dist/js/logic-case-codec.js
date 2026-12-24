@@ -52,7 +52,7 @@ function validate(packet,api,trusted=false){
    const count=Math.ceil(moves.length/6),checks=marks(v.checks,count,['ok','mismatch']),revealed=marks(v.revealed,count,[true,false]);
    // Imported paths are independently replayed, but their nontrivial optimality claims are not certificates.
    const optimal=v.id==='short'&&(moves.length===0||(moves.length===1&&!api.solved(n[z.origin].s))||(trusted&&v.optimal));
-   const route={id:v.id,key,title,label:key+' · '+title+(no>1?'（自 S'+z.origin+'）':''),solve:no,origin:z.origin,moves,ids,checkpoints,stages,optimal,importedProof:!optimal&&(v.optimal||v.importedProof===true),checks,revealed};
+   const route={id:v.id,...(v.id==='lbl'&&v.lblRevision===5?{lblRevision:5}:{}),key,title,label:key+' · '+title+(no>1?'（自 S'+z.origin+'）':''),solve:no,origin:z.origin,moves,ids,checkpoints,stages,optimal,importedProof:!optimal&&(v.optimal||v.importedProof===true),checks,revealed};
    routeMap[key]=route;solve.routes.push(route);
   }
   solve.routes.sort((a,b)=>({lbl:0,cfop:1,short:2})[a.id]-({lbl:0,cfop:1,short:2})[b.id]);solves.push(solve);
@@ -61,8 +61,10 @@ function validate(packet,api,trusted=false){
  let focusChapter=null;if(focus.chapter!==null){need(focus.route!==null&&int(focus.chapter,0,Math.ceil(routeMap[focus.route].moves.length/6)-1),'无效章节焦点');focusChapter={key:focus.route,index:focus.chapter}}
  need(packet.layout==='a'||packet.layout==='b','无效布局');
  need(Array.isArray(packet.camera)&&packet.camera.length===2&&packet.camera.every(x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<1e6),'无效视角');
+ const cameraNode=packet.cameraNode===undefined?0:packet.cameraNode;
+ need(int(cameraNode,0,n.length-1),'无效视角');
  let scramble=null;if(packet.scramble!==null){const z=packet.scramble;need(obj(z)&&int(z.length,15,50)&&str(z.formula,512)&&api.scrambleValid(z,packet.root),'无效打乱记录');scramble={length:z.length,formula:z.formula}}
- return {name:packet.name.trim(),n,sel,cur:packet.current,solves,routeMap,focusRoute:focus.route===null?null:routeMap[focus.route],focusChapter,layout:packet.layout,camera:packet.camera.slice(),scramble};
+ return {name:packet.name.trim(),n,sel,cur:packet.current,solves,routeMap,focusRoute:focus.route===null?null:routeMap[focus.route],focusChapter,layout:packet.layout,camera:packet.camera.slice(),cameraNode,scramble};
 }
 root.CubeCaseCodec={FMT,MAX_BYTES,MAX_NODES,MAX_CASES,encode,parse,stringify,validate};
 })(window);

@@ -30,3 +30,21 @@
 #ganCalValidation ul{margin:5px 0;padding-left:20px}
 #ganCalProof{overflow-wrap:anywhere}
 #ganCalibration .gan-cal-cell[data-issue=preview]{outline:2px solid #76dfbf;outline-offset:-3px}
+
+/* Native GAN photo comparison · R12.2 */
+body.lesson-open #sixDialog[data-gan][open]{visibility:visible}
+#ganPhotoArea{padding:10px 0;border-top:1px solid #40536a;margin-top:10px}
+#ganPhotoArea [hidden]{display:none!important}
+#lab #ganPhoto,#lab #ganPhotoApply{background:#235049;color:#cbfff2;border:1px solid #62bba6}
+#ganPhotoHint{display:inline-block;padding:5px 0 5px 6px}
+#ganDialog:has(#ganPhotoReview:not([hidden])){width:min(94vw,760px);max-width:94vw;max-height:92vh;overflow:auto}
+.gan-photo-grids{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0}
+.gan-photo-grids figure{margin:0;width:min(48%,310px);text-align:center;font-size:13px}
+.gan-photo-grids svg{display:block;width:100%;margin-bottom:6px}
+#ganPhotoResult{color:#afdeec;overflow-wrap:anywhere}
+#ganPhotoAck{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #766041;border-radius:7px;background:#332e29;color:#ffdcac}
+#ganPhotoAgree{width:20px;height:20px;flex:none;accent-color:#68d6be}
+#ganPhotoReview .solvebar{margin-top:12px;gap:8px}
+#ganPhotoArea .ctl{min-height:42px}
+#lab #sixDialog[data-gan] .six-actions{display:flex;flex-wrap:wrap}
+@media(pointer:coarse){#lab #sixDialog[data-gan] .ctl{min-height:40px}}

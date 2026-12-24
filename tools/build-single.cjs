@@ -13,10 +13,10 @@ const script=s=>'<script>'+safe(s)+'</script>';
 const data=(p,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path.join(root,p)).toString('base64');
 const solverDir='puzzles/cube3/';
 const deps={
- 'lbl.worker.js':['model.js','lbl.bundle.js'],
+ 'lbl.worker.js':['model.js','lbl.bundle.js','lbl-yellow.js'],
  'cfop.worker.js':['model.js','cfop.bundle.js'],
  'kociemba.worker.js':['../../vendor/cube.js','../../vendor/solve.js','model.js','../../js/core/table-pack.js'],
- 'distance.worker.js':['lbl.worker.js','cfop.worker.js','kociemba.worker.js']
+ 'distance.worker.js':['../../js/route-tools.js','lbl.worker.js','cfop.worker.js','kociemba.worker.js']
 };
 const table=data(solverDir+'cubejs-prune.bin.gz','application/octet-stream');
 function workerMap(names){
@@ -60,11 +60,11 @@ function change(s,a,b){assert(s.includes(a),'Packaging contract changed: '+a);re
 // null only for the two explicit same-artifact windows, keeping source and message
 // schema validation intact. No external content is loaded into the lesson frame.
 const modulePlugin={name:'single-file',setup(build){
- build.onResolve({filter:/\?v=[0-9.]+$/},args=>({path:path.resolve(args.resolveDir,args.path.split('?')[0])}));
+ build.onResolve({filter:/\?v=[A-Za-z0-9._-]+$/},args=>({path:path.resolve(args.resolveDir,args.path.split('?')[0])}));
  build.onLoad({filter:/\/(?:lesson-shell|gan-lesson-channel|lesson-gan|lesson-chapter)\.js$/},args=>{
   let s=fs.readFileSync(args.path,'utf8'),n=path.basename(args.path);
   if(n==='lesson-shell.js'){
-   s=change(s,"if (!frame.hasAttribute('src')) frame.src = learn.href;","if (!frame.hasAttribute('srcdoc')) frame.srcdoc = window.__CLL_LESSON;");
+   s=change(s,"if (!frame.hasAttribute('src')) frame.src = learn.href+(chapter?'#0.1':'');","if (!frame.hasAttribute('srcdoc')) frame.srcdoc = chapter ? window.__CLL_LESSON.replace('<head>', '<head><script>location.hash=0.1</script>') : window.__CLL_LESSON;");
   }else if(n==='gan-lesson-channel.js'){
    s=change(s,"if (location.origin !== 'null') {\n    target.postMessage({ ...payload, channel, version, type }, location.origin);\n  }","if (target === (window.parent !== window ? window.parent : document.getElementById('lessonFrame')?.contentWindow)) {\n    target.postMessage({ ...payload, channel, version, type }, window.origin === 'null' ? '*' : window.origin);\n  }");
    s=change(s,"event.origin !== location.origin || location.origin === 'null'","event.origin !== window.origin");
@@ -101,9 +101,11 @@ function inlinePage(file,compiled,bootstrap){
  // Keep chapter hash navigation in srcdoc and avoid external lab links.
  lesson=lesson.replace('href="./"','href="#"');
  let lab=inlinePage('index.html',labModules,workerBootstrap(Object.keys(deps))+ '\nwindow.__CLL_LESSON='+json(lesson)+';');
- lab=lab.replace(/href="lesson\.html\?v=[\d.]+"/,'href="#learn"');
+ lab=lab.replace(/href="lesson\.html\?v=[\w.-]+"/,'href="#learn"');
  // Handle copied chapter link and normal embedded lesson navigation.
  lab=lab.replace('</body>',script("addEventListener('DOMContentLoaded',()=>{if(location.hash.startsWith('#learn/')){const chapter=location.hash.slice(7);if(/^1\\.[1-6]$/.test(chapter)){document.getElementById('learn').click();const f=document.getElementById('lessonFrame');f.addEventListener('load',()=>{try{f.contentWindow.location.hash=chapter}catch{}},{once:true})}}});")+'</body>');
+ // The multi-session diagnostics page requires the modular site.
+ lab=lab.replace('</head>','<style>#ganHistory{display:none!important}</style></head>');
  if(logo){const icon='data:image/png;base64,'+fs.readFileSync(logo).toString('base64');lab=lab.replace('</head>','<link rel="icon" href="'+icon+'"></head>');}
  const notices=['LICENSE','THIRD_PARTY_NOTICES.md','vendor/cubejs-LICENSE','vendor/gan/GAN-LICENSE.txt','vendor/gan/AES-LICENSE.txt','vendor/gan/RXJS-LICENSE.txt','vendor/gan/TSLIB-LICENSE.txt','vendor/lbl-duct/LICENSE'];
  // Embed the project and third-party license texts.

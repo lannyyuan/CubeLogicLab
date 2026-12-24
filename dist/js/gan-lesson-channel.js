@@ -25,8 +25,15 @@ export function readGanMessage(event, source) {
   switch (data.type) {
     case 'ready':
     case 'back':
+    case 'connection-request':
     case 'snapshot-request':
+    case 'refresh-request':
+    case 'verify-request':
       return data;
+    case 'lesson-ack':
+      return isIndex(data.delivery)&&isSerial(data.serial)&&['received','rendered','mismatch','virtual','other'].includes(data.result)?data:null;
+    case 'health':
+      return ['checking','silent','confirmed','lag'].includes(data.health)?data:null;
     case 'plan':
       return isIdentity(data) && isFacelets(data.facelets) && typeof data.name === 'string' && data.name.length <= 120 &&
         (data.group === null || groups.includes(data.group)) && typeof data.follow === 'boolean' && (data.step===undefined||isIndex(data.step)) ? data : null;
@@ -43,7 +50,7 @@ export function readGanMessage(event, source) {
       return ['waiting', 'paused', 'disconnected'].includes(data.status) ? data : null;
     case 'snapshot':
       return isFacelets(data.facelets) && isSerial(data.serial) &&
-        ['live', 'paused'].includes(data.status) ? data : null;
+        ['live', 'paused', 'waiting'].includes(data.status) ? data : null;
     case 'move':
       return isFacelets(data.facelets) && isSerial(data.serial) &&
         typeof data.move === 'string' && /^[URFDLB]['2]?$/.test(data.move) ? data : null;

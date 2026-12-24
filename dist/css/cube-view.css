@@ -1,0 +1,236 @@
+.p2pan,
+.workspace,
+.cubeSurface {
+  position: relative;
+}
+.cubeCoat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#c:is(.coated,.coated2d) {
+  opacity: 0;
+}
+#cube:is(.coated,.coated2d) {
+  position: relative;
+}
+#cube:is(.coated,.coated2d) polygon:not(.sticker) {
+  visibility: hidden;
+}
+#cube:is(.coated,.coated2d) .sticker {
+  fill-opacity: 0;
+  pointer-events: all;
+}
+#cube:is(.coated,.coated2d) .sticker[stroke='#101620'] {
+  stroke: none;
+}
+#cube:is(.coated,.coated2d) :is(.case-dim, .chapter-dim, .case-borrow) {
+  fill: #101620;
+  fill-opacity: 1;
+  opacity: 0.74;
+}
+#cube:is(.coated,.coated2d) .case-borrow {
+  opacity: 0.64;
+  fill-opacity: 0.56;
+}
+.cubeSpeed {
+  position: absolute;
+  z-index: 4;
+  right: 7px;
+  top: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+:is(#lab, #lesson) .cubeSpeed .speedToggle {
+  display: grid;
+  place-content: center;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #485c73;
+  border-radius: 8px;
+  background: #1d2a3aee;
+  color: #d5e2ef;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.workspace, .p2pan):not(:hover, :focus-within) .speedToggle[aria-expanded='false'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+#speedPanel {
+  position: absolute;
+  right: 0;
+  top: 36px;
+  width: 160px;
+  padding: 8px;
+  border: 1px solid #40546a;
+  background: #142131;
+  border-radius: 11px;
+  box-shadow: 0 8px 24px #0006;
+  color: #e9f1fa;
+}
+#speedPanel strong {
+  display: block;
+  font-size: 12px;
+  padding: 4px 8px;
+  color: #b2c4da;
+}
+:is(#lab, #lesson) #speedPanel button {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  min-height: 34px;
+  font-size: 14px;
+}
+:is(#lab, #lesson) #speedPanel button:is([aria-pressed='true'],[aria-checked='true']) {
+  border-color: #407872;
+  color: #7fe5d7;
+  background: #163e43;
+}
+:is(#lab, #lesson) #speedPanel button:hover {
+  background: #2c4156;
+}
+#speedPanel [aria-pressed='true']::after {
+  content: '✓';
+  float: right;
+}
+#speedPanel small {
+  color: #a9bacb;
+}
+#ganSyncPanel dl {
+  margin: 10px 0 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#ganSyncPanel dl div {
+  background: #101a26;
+  padding: 9px 6px;
+  border-radius: 7px;
+  text-align: center;
+}
+#ganSyncPanel dt {
+  font-size: 12px;
+  color: #a9bacb;
+}
+#ganSyncPanel dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+  color: #80daca;
+}
+#ganSyncPanel .solvebar {
+  align-items: center;
+}
+#ganActionHint {
+  flex: 1 1 140px;
+}
+#lab #ganAction {
+  flex: 0 0 auto;
+}
+#lab #ganNewCase {
+  border-color: #72cdbe;
+  color: #91ecda;
+}
+@media (max-width: 720px) {
+  #lesson .workspace .speedToggle {
+    min-height: 32px;
+    min-width: 34px;
+  }
+  #lesson .workspace:has(.moves:not(:empty)) {
+    padding-top: 17px;
+  }
+}
+
+/* R2 finish controls stay inside the existing popover. */
+:is(#lab,#lesson) #speedPanel {
+  width:min(292px, calc(100vw - 58px));
+  max-height:min(310px, 68vh);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:10px;
+  box-sizing:border-box;
+  font:13px/1.4 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","DejaVu Sans","Noto Sans CJK SC",sans-serif;
+}
+#speedPanel .turnRates,#speedPanel .palettes,#speedPanel .swatches {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+}
+#speedPanel .palettes {grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(#lab,#lesson) #speedPanel button {
+  padding:4px 1px;
+  color:#e5eef9;
+  font-size:12px;
+  min-width:0;
+  min-height:32px;
+  height:auto;
+  background:#203244;
+  border-radius:6px;
+  text-align:center;
+  white-space:nowrap;
+}
+#speedPanel [aria-pressed=true]::after {content:none}
+#speedPanel small {display:none}
+#speedPanel strong {padding:2px 0 6px}
+#speedPanel :is(.finishHead,.glossLabel,.glossEnds,.motionPref) {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin:7px 0;
+  color:#dbe9fa;
+}
+#speedPanel .motionPref {justify-content:flex-start;cursor:pointer}
+#speedPanel input {accent-color:#6ad8c8;cursor:pointer}
+#speedPanel #turnMotion {width:16px;height:16px;margin:1px 3px}
+#speedPanel .finishHead {border-top:1px solid #394a5d;padding-top:6px}
+#speedPanel .finishHead strong {padding:0}
+:is(#lab,#lesson) #speedPanel button[data-restore] {width:auto;min-height:24px;background:none;color:#80e5d4;padding:0 4px}
+#speedPanel .swatches {grid-template-columns:repeat(6,minmax(0,1fr));margin:9px 0}
+#speedPanel input[type=color] {width:100%;min-width:0;height:29px;padding:0;background:transparent;border:none}
+#speedPanel input[type=color]::-webkit-color-swatch-wrapper {padding:0}
+#speedPanel input[type=color]::-webkit-color-swatch {border:1px solid #ffffff3a;border-radius:5px}
+#speedPanel #cubeGloss {display:block;width:100%;margin:0;height:18px;padding:0}
+#speedPanel .glossEnds {margin:1px 0 0;color:#a9bacb;font-size:11px}
+#speedPanel output {color:#80e5d4}
+
+/* Keep the moving layer in view while dragging the finish slider. */
+#speedPanel:has(#cubeGloss:active) {
+  background:linear-gradient(to top,#142131 64px,transparent 78px);
+  box-shadow:none;
+  border-color:transparent;
+}
+#speedPanel:has(#cubeGloss:active)>:not(.glossLabel,#cubeGloss,.glossEnds) {
+  visibility:hidden;
+}
+
+/* Equal desktop panels. Narrow layouts keep the existing view switch. */
+#lab .p2State{border-top:1px solid #344257;margin-top:8px;padding-top:8px}
+@media(min-width:641px){
+  #lab .views{align-items:stretch}
+  #lab .p1pan{display:flex;flex-direction:column}
+  #lab .p1pan #r{margin-block:auto}
+}
+@media(min-width:900px){
+  #lab .p2Footer{
+    display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);
+    grid-template-areas:"state label tools" "state orbit tools";
+    align-items:center;column-gap:10px;border-top:1px solid #344257;
+    padding-top:10px;margin-top:6px
+  }
+  #lab .p2Footer .p2State{grid-area:state;margin:0;padding:0;border:0;overflow-wrap:anywhere}
+  #lab .p2Footer .viewlabel{grid-area:label}
+  #lab .p2Footer .orbit{grid-area:orbit;margin-bottom:0}
+  #lab .p2Footer .p2Tools{grid-area:tools}
+  #lab .p2Tools>.note{line-height:1.55;text-wrap:balance;margin-top:8px}
+}

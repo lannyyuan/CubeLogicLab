@@ -1,0 +1,11 @@
+/* P1: scale the visible keycaps as a pair, leaving the hit areas at full size. */
+#lab #ringHost{position:relative;margin-block:auto;container-type:inline-size;width:100%}
+#lab .ringPair{position:absolute;transform:translate(-50%,-50%);display:flex;width:22%;height:5.2%}
+#lab .ringPair button{display:flex;flex:1;min-width:0;padding:0;background:transparent;border:none;color:var(--c);font-size:clamp(13px,3cqw,15px);font-weight:650}
+#lab .ringPair span{display:grid;place-items:center;white-space:pre;width:100%;height:100%;background:#192536;border:1px solid color-mix(in srgb,var(--c) 60%,#253142);border-radius:6px 0 0 6px;transform:scale(.8);transform-origin:right center;box-shadow:0 0 0 1px #18212e;line-height:1}
+#lab .ringPair button+button span{transform-origin:left center;border-radius:0 6px 6px 0}
+#lab .ringPair button.on span{background:var(--c);color:#101620}
+#lab #keyMode{margin-left:auto;border:1px solid #38495f;border-radius:6px;display:flex;padding:2px;background:#101924;white-space:nowrap}
+#lab #keyMode button{background:transparent;border:none;font-size:11px;padding:4px 8px;color:#afbed0;border-radius:4px}
+#lab #keyMode button[aria-pressed=true]{color:#a1efde;background:#304958}
+#lab #keyMode button:hover{color:white}

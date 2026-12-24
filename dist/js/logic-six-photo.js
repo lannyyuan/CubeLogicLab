@@ -7,8 +7,8 @@ const typical={W:[225,228,230],Y:[225,215,40],G:[20,160,80],B:[20,70,175],R:[190
 const math=root.CubeLogicPhotoMath;
 const rotate=s=>[s[6],s[3],s[0],s[7],s[4],s[1],s[8],s[5],s[2]];
 function rotations(s){const out=[];for(let i=0;i<4;i++){let k=s.join('');if(!out.some(x=>x.s.join('')===k))out.push({s:s.slice(),turns:i});s=rotate(s);}return out;}
-function candidates(faces,validate){
- const list=centers.split('').map(c=>rotations(faces[c]));
+function candidates(faces,validate,order=centers){
+ const list=order.split('').map(c=>rotations(faces[c]));
  let out=[],cur=[],turns=[];
  function visit(i){if(i===6){const s=cur.flat().join('');if(validate([...s]).ok)out.push({state:s,turns:turns.slice()});return;}
  for(const x of list[i]){cur.push(x.s);turns.push(x.turns);visit(i+1);cur.pop();turns.pop();}}
@@ -144,10 +144,27 @@ root.CubeSixPhoto={centers,colors,rotate,rotations,candidates,classify,detect,ty
 })(window);
 (function(){
 'use strict';
-const $=x=>document.getElementById(x), E=window.CubeSixPhoto, M=window.CubeModel, math=window.CubeLogicPhotoMath;
+const $=x=>document.getElementById(x), E={...window.CubeSixPhoto}, M=window.CubeModel, math=window.CubeLogicPhotoMath;
 const names={Y:'黄 · U',R:'红 · R',B:'蓝 · F',W:'白 · D',O:'橙 · L',G:'绿 · B'};
 const cname={Y:'黄',R:'红',B:'蓝',W:'白',O:'橙',G:'绿','?':'未知'};
 const up={Y:'绿',R:'黄',B:'黄',W:'蓝',O:'黄',G:'黄'},right={Y:'红',R:'绿',B:'红',W:'红',O:'蓝',G:'橙'};
+// Ordinary imports retain the original frame. GAN capture uses native white-up.
+const defaults={names:{...names},up:{...up},right:{...right}};
+let ganReview=null;
+function configureFrame(cb){
+ ganReview=cb;
+ E.centers=cb?'WRGYOB':window.CubeSixPhoto.centers;
+ if(!cb){
+  Object.assign(names,defaults.names);Object.assign(up,defaults.up);Object.assign(right,defaults.right);
+ }else for(const [i,c] of [...E.centers].entries()){
+  const f=M.FACES[i],sides=E.NEIGHBOURS[f];
+  names[c]=cname[c]+' · '+f;
+  up[c]=cname[M.DEFAULT_SCHEME[sides[0]]];right[c]=cname[M.DEFAULT_SCHEME[sides[1]]];
+ }
+ [...$('sixPalette').children].forEach((b,i)=>b.textContent=names[E.colors[i]]);
+ $('sixChoices').querySelector('p.note').hidden=!!cb;
+ $('sixDialog').toggleAttribute('data-gan',!!cb);
+}
 const hex={W:'#f2f2ee',Y:'#efc94f',G:'#40b97a',B:'#427be9',R:'#ec6261',O:'#f39b43','?':'#4a5566'};
 const methodName={grid:'自动 · 九块分离色块',outer:'自动 · 外框 + 3×3 晶格',frame:'自动 · 整幅裁切 + 3×3 晶格',manual:'手动框选'};
 let cards=[],solutions=[],selected=-1,epoch=0,paint='W',cropCard=null,cropPoints=[],pending=null,lastMode=null;
@@ -189,7 +206,9 @@ function drawCard(c,expected){let el=document.createElement('article');el.classN
   let r=document.createElement('button');r.className='ctl';r.textContent='↻ 旋转90°';r.title='整面顺时针旋转 90°（当前 '+c.turns*90+'°）';r.onclick=()=>{c.obs=E.rotate(c.obs);const rot=o=>{let l=E.rotate(Array.from({length:9},(_,i)=>o[i]||null));return Object.fromEntries(l.map((v,i)=>[i,v]).filter(x=>x[1]));};c.locked=rot(c.locked);c.inferred=rot(c.inferred);c.turns=(c.turns+1)%4;invalidate();refreshColors();render();};row.append(r);
  }
  let crop=document.createElement('button');crop.className='ctl';crop.textContent='重新框选';crop.onclick=()=>openCrop(c);row.append(crop);
- let replace=document.createElement('label');replace.className='six-replace ctl';replace.textContent='重拍 / 替换';let input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.onchange=async()=>{if(!input.files[0])return;const token=epoch;try{const d=await decode(input.files[0]);if(token!==epoch)return;let n=locateCard({...d,id:c.id});cards=cards.map(x=>x.id===c.id?n:x);invalidate();refreshColors();render();}catch(e){status(e.message);}};replace.append(input);row.append(replace);
+ let replace=document.createElement('label');replace.className='six-replace ctl';replace.textContent='重拍 / 替换';let input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.onchange=async()=>{if(!input.files[0])return;const token=++epoch;invalidate();$('sixCrop').hidden=true;try{const d=await decode(input.files[0]);if(token!==epoch)return;let n=locateCard({...d,id:c.id});cards=cards.map(x=>x.id===c.id?n:x);invalidate();refreshColors();render();}catch(e){status(e.message);}};replace.append(input);row.append(replace);
+ const remove=document.createElement('button');remove.type='button';remove.className='ctl';remove.textContent=document.documentElement.lang==='en'?'Remove':'移除';
+ remove.onclick=()=>{epoch++;$('sixCrop').hidden=true;cards=cards.filter(x=>x!==c);invalidate();refreshColors();render()};row.append(remove);
  el.append(row);
  return el;
 }
@@ -204,20 +223,28 @@ function render(){
  let count=cards.filter(x=>x.obs).length,duplicates=count-new Set(cards.filter(x=>x.obs).map(x=>x.center)).size,unk=cards.filter(x=>x.obs).reduce((a,x)=>a+x.cells.filter(c=>c==='?').length,0),unc=cards.filter(x=>x.obs).reduce((a,x)=>a+x.uncertain.filter(Boolean).length,0);
  status(cards.length?count+' / '+cards.length+' 面已定位'+(duplicates?' · 中心色重复，请修正':'')+(unk?' · '+unk+' 格未知':'')+(unc?' · '+unc+' 格待核对':'')+(ready?' · 可校验朝向':''):'等待六张照片');
 }
-function openCrop(c){cropCard=c;cropPoints=[];$('sixCrop').hidden=false;drawCrop();$('sixCrop').scrollIntoView({block:'nearest'});}
+function openCrop(c){invalidate();cropCard=c;cropPoints=[];$('sixCrop').hidden=false;drawCrop();$('sixCrop').scrollIntoView({block:'nearest'});}
 function drawCrop(){const c=$('sixCropCanvas');c.width=cropCard.c.width;c.height=cropCard.c.height;const x=c.getContext('2d');x.drawImage(cropCard.c,0,0);x.strokeStyle='#80e6b3';x.lineWidth=2;if(cropPoints.length){x.beginPath();cropPoints.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));if(cropPoints.length===4)x.closePath();x.stroke();}for(const p of cropPoints){x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,4,0,2*Math.PI);x.fill();}$('sixCropApply').disabled=!math.validQuad(cropPoints);}
 $('sixCropCanvas').onclick=e=>{if(!cropCard||cropPoints.length===4)return;let c=$('sixCropCanvas'),b=c.getBoundingClientRect();cropPoints.push({x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height});drawCrop();};
 $('sixCropReset').onclick=()=>{cropPoints=[];drawCrop();};
 $('sixCropApply').onclick=()=>{try{sampleCard(cropCard,cropPoints.slice(),'manual');$('sixCrop').hidden=true;invalidate();refreshColors();render();}catch(e){status(e.message);}};
 $('sixCropClose').onclick=()=>{$('sixCrop').hidden=true;cropCard=null;};
-$('sixFaceInput').onclick=()=>{epoch++;cards=[];invalidate();$('sixFiles').value='';$('sixCapture').value='';$('sixCrop').hidden=true;render();$('sixDialog').showModal();};
+function openSix(cb){
+ configureFrame(cb);epoch++;cards=[];invalidate();$('sixFiles').value='';$('sixCapture').value='';$('sixCrop').hidden=true;render();$('sixDialog').showModal();$('sixDialog').scrollTop=0;}
+$('sixFaceInput').onclick=()=>openSix(null);
+window.openGanSixPhoto=callback=>openSix(callback);
+$('sixDialog').addEventListener('close',()=>{
+ if($('sixDialog').open)return;
+ epoch++;
+ if(ganReview){const notify=ganReview;ganReview=null;notify(null)}
+});
 $('sixClose').onclick=()=>{epoch++;$('sixDialog').close();};
 let nextId=0;
-async function addFiles(files,replace,slot){if(replace&&files.length!==6){status('一次请选择恰好六张正面照片');return;}if(!replace&&!slot&&cards.length+files.length>6){status('已有六张，请替换单张或重新上传');return;}let token=++epoch;invalidate();$('sixCheck').disabled=true;$('sixAligned').disabled=true;status('本地识别中…');
- try{if(replace)nextId=0;let newCards=[];for(let i=0;i<files.length;i++){let d=await decode(files[i]);if(token!==epoch)return;newCards.push(locateCard({...d,id:replace?i:nextId+i}));}if(token!==epoch)return;nextId=(replace?0:nextId)+files.length;
+async function addFiles(files,replace,slot){if(replace&&files.length!==6){status('一次请选择恰好六张正面照片');return;}if(!replace&&cards.length+files.length>6){status('已有六张，请替换单张或重新上传');return;}let token=++epoch;invalidate();$('sixCrop').hidden=true;$('sixCheck').disabled=true;$('sixAligned').disabled=true;status('本地识别中…');
+ try{let newCards=[];for(let i=0;i<files.length;i++){let d=await decode(files[i]);if(token!==epoch)return;newCards.push(locateCard({...d,id:replace?i:nextId+i}));}if(token!==epoch)return;nextId=(replace?0:nextId)+files.length;
   if(slot){const n=newCards[0];if(n.obs&&n.center!==slot){n.slotWarning=true;}const old=cards.find(x=>x.obs&&x.center===slot);if(old&&n.obs&&n.center===slot)cards=cards.map(x=>x===old?{...n,id:old.id}:x);else cards=cards.concat(newCards);}
   else cards=replace?newCards:cards.concat(newCards);
-  refreshColors();render();}catch(e){status(e.message);}}
+  invalidate();refreshColors();render();}catch(e){if(token===epoch){render();status(e.message)}}}
 $('sixFiles').onchange=()=>addFiles([...$('sixFiles').files],true);
 $('sixCapture').onchange=()=>{if($('sixCapture').files.length)addFiles([...$('sixCapture').files],false);$('sixCapture').value='';};
 for(const k of E.colors){let b=document.createElement('button');b.type='button';b.textContent=names[k];b.style.background=hex[k];b.setAttribute('aria-pressed',String(k===paint));b.onclick=()=>{paint=k;for(const x of $('sixPalette').children)x.setAttribute('aria-pressed',String(x===b));};$('sixPalette').append(b);}
@@ -229,9 +256,9 @@ function showCandidate(i){selected=i;let r=solutions[i];if(!r)return;let host=$(
 // provenance of a sticker after the candidate's rotation (turns are clockwise quarter turns applied to the face)
 function sourceAt(f,k,turns){const c=cards.find(x=>x.center===E.centers[f]);if(!c)return 'observed';let idx=Array.from({length:9},(_,i)=>i);for(let t=0;t<turns;t++)idx=E.rotate(idx);const i=idx[k];return c.source[i]==='observed'&&c.uncertain[i]?'uncertain':c.source[i];}
 function facesNow(){return Object.fromEntries(cards.map(x=>[x.center,x.cells]));}
-function search(faces,aligned){if(aligned){let state=E.centers.split('').flatMap(c=>faces[c]).join('');return M.validate([...state]).ok?[{state,turns:[0,0,0,0,0,0]}]:[];}return E.candidates(faces,M.validate);}
+function search(faces,aligned){if(aligned){let state=E.centers.split('').flatMap(c=>faces[c]).join('');return M.validate([...state]).ok?[{state,turns:[0,0,0,0,0,0]}]:[];}return E.candidates(faces,M.validate,E.centers);}
 function check(aligned){
- invalidate();lastMode=aligned;let faces=facesNow(),count={};for(let x of Object.values(faces).flat())count[x]=(count[x]||0)+1;
+ invalidate();if(!$('sixCrop').hidden){$('sixCrop').scrollIntoView({block:'nearest'});return}lastMode=aligned;let faces=facesNow(),count={};for(let x of Object.values(faces).flat())count[x]=(count[x]||0)+1;
  if(count['?']){
   const inf=E.inferOne(faces);
   if(!inf.ok){$('sixResult').textContent=inf.reason+'。请先手动修正（选色后点击「?」格子）；不做多格组合修复。';return;}
@@ -259,6 +286,8 @@ $('sixInferAccept').onclick=()=>{if(!pending)return;const c=cards.find(x=>x.id==
 $('sixInferReject').onclick=()=>{invalidate();$('sixResult').textContent='已放弃推断：请选色后点击「?」格子手动修正。';};
 $('sixCheck').onclick=()=>check(false);$('sixAligned').onclick=()=>check(true);
 $('sixPrev').onclick=()=>showCandidate(Math.max(0,selected-1));$('sixNext').onclick=()=>showCandidate(Math.min(solutions.length-1,selected+1));
-$('sixReview').onclick=()=>{if(selected<0)return;const s=solutions[selected].state;if(!M.validate([...s]).ok)return;$('sixDialog').close();cubeLogic.reviewPhoto(s);};
+$('sixReview').onclick=()=>{if(selected<0)return;const s=solutions[selected].state;if(!M.validate([...s]).ok)return;const cb=ganReview;ganReview=null;$('sixDialog').close();
+ if(cb)cb(s,{choices:solutions.length,uncertain:cards.reduce((n,c)=>n+Number(c.centerUncertain)+c.uncertain.filter(Boolean).length,0),inferred:cards.reduce((n,c)=>n+c.source.filter(x=>x==='inferred').length,0)});
+ else cubeLogic.reviewPhoto(s);};
 window.cubeSixPhotoDebug={getCards:()=>cards.map(c=>({id:c.id,center:c.center,cells:c.cells,detected:c.detected,manual:c.manual,method:c.method,reasons:c.reasons,uncertain:c.uncertain,source:c.source,obs:c.obs&&c.obs.map(o=>({top:o.top,support:o.support,margin:o.margin,reject:o.reject,candidate:o.candidate,highSupport:o.highSupport})),ms:c.ms})),getCandidates:()=>solutions.slice(),pending:()=>pending};
 })();

@@ -4,19 +4,28 @@
 #lab button.panel-toggle{flex:none;width:30px;height:26px;padding:0;font-size:14px;line-height:1;color:#a8c6d7;border-color:#40536a}
 #lab [data-layout-panel].panel-collapsed>:not(.panel-fold-head){display:none!important}
 #lab .views{align-items:start}
-#lab #labLiveDock{position:sticky;top:0;z-index:6;margin:8px 0;padding:7px 12px;background:#152431;border:1px solid #42636d;border-radius:9px;box-shadow:0 4px 10px #0b121b66}
-#lab #labLiveDock .live-dock-head{display:flex;align-items:center;justify-content:space-between;color:#83dad7;font-weight:600}
-#lab #labLiveDock .live-dock-body{display:flex;align-items:center;gap:12px;min-width:0}
-#lab #labLiveDock.panel-collapsed .live-dock-body{display:none}
-#lab #labLiveCube{width:76px;height:73px;flex:none;pointer-events:none}
-#lab #labLiveGo{font-size:11px;padding:4px 9px}
-#lab #labLiveDetail{margin:2px 0}
-html{scroll-padding-top:125px}
-@media(max-width:640px){
+#lab .cubeSlot{aspect-ratio:220/210;width:100%}
+#lab #followCube{width:auto;margin-left:auto;padding:0 10px;font-size:12px}
+#lab #followCube[aria-pressed=true]{background:#163c40;border-color:#438880;color:#92e5d5}
+#lab #labLiveDock{position:fixed;bottom:max(var(--follow-bottom,12px),env(safe-area-inset-bottom));right:12px;z-index:6;display:flex;align-items:center;flex-direction:column;gap:4px;pointer-events:none;max-width:calc(100vw - 24px)}
+#lab #labLiveDock[hidden],body.lesson-open #lab #labLiveDock{display:none}
+#lab #labLiveDock .cubeSurface{width:100%;pointer-events:auto;filter:drop-shadow(0 8px 10px #0006)}
+#lab #labLiveDock .followTools{display:flex;align-items:center;gap:3px;opacity:0;transition:opacity .15s}
+#lab #labLiveDock:not(.badge):is(:hover,:focus-within){pointer-events:auto}
+#lab #labLiveDock:is(:hover,:focus-within) .followTools{opacity:1}
+#lab #labLiveDock:is(:hover,:focus-within) .followTools button{pointer-events:auto}
+#lab #labLiveDock .followTools button,#lab #labLiveDetail{font-size:12px;min-height:30px;background:#142131f5;border-radius:16px;padding:4px 9px;color:#e5eef8}
+#lab #labLiveDock .followTools button:not(#labLiveGo){font-size:16px;width:31px;padding:0}
+#lab #labLiveDetail{pointer-events:auto;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#lab #labLiveDetail:disabled{opacity:1;cursor:default;pointer-events:none}
+#lab #labLiveDetail:enabled:before{content:'▾  ';color:#86dfd3}
+#lab #labLiveDock.badge #labLiveDetail:before{content:'◈  ';color:#86dfd3}
+#lab #labLiveDock.badge{align-items:flex-end}
+#lab #labLiveDock.badge :is(.cubeSurface,.followTools){display:none}
+@media(hover:none),(max-width:640px){
+ #lab #labLiveDock .followTools{opacity:1}
+ #lab #labLiveDock .followTools button{pointer-events:auto}
  #lab button.panel-toggle{min-width:40px;min-height:36px}
- #lab #labLiveDock{padding:4px 8px;z-index:6}
- #lab #labLiveCube{width:62px;height:60px}
- #lab #labLiveGo{min-height:32px}
 }
 
 #lab .views-fold{margin:8px 0}

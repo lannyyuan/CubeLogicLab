@@ -21,5 +21,5 @@ function setOpen(open){dock.hidden=!open;toggle.setAttribute('aria-expanded',Str
 toggle.onclick=()=>setOpen(dock.hidden);$('closeHelp').onclick=()=>{setOpen(false);toggle.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dock.hidden&&!document.querySelector('dialog[open]')&&!e.defaultPrevented){e.preventDefault();setOpen(false);toggle.focus({preventScroll:true})}});
 document.addEventListener('cube-logic-move',e=>play(e.detail.key));
-new ResizeObserver(()=>{const h=top.getBoundingClientRect().height;lab.style.setProperty('--ks-top-height',h+'px');document.documentElement.style.scrollPaddingTop=(h+85)+'px'}).observe(top);
+new ResizeObserver(()=>{const h=top.getBoundingClientRect().height;lab.style.setProperty('--ks-top-height',h+'px');document.documentElement.style.scrollPaddingTop=(h+8)+'px'}).observe(top);
 })();

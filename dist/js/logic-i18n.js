@@ -211,7 +211,7 @@ HTM：每次转面（90° 或 180°）计一步。CIS：九环键位，半转需
 两条路径步数相同|Both paths have equal length
 两条路径均已验证|Both paths verified
 最少步数搜索|Shortest-path search
-当前已验证近似最优|Verified search result; not proven optimal
+有效解 · 未证明最优|Verified search result; not proven optimal
 逐层教学路径|Layer-by-layer teaching path
 传统逐层复原|Layer-by-layer solving
 最少步数|Shortest-path search
@@ -573,7 +573,7 @@ function english(raw){
  [/(\d+) 个会话案例/g,'$1 session cases'],
  [/(\d+) 个快照/g,'$1 snapshots'],
  [/(\d+) 条求解路径/g,'$1 solution routes'],
- [/当前已验证近似最优/g,'Verified search result; not proven optimal'],
+ [/有效解 · 未证明最优/g,'Verified search result; not proven optimal'],
  [/两条路径已验证/g,'Both paths verified'],
  [/不一致 · 回到第 (\d+) 步/g,'Mismatch · return to move $1'],
  [/执行到第 (\d+) 步后的状态/g,'State after move $1'],
@@ -672,6 +672,7 @@ function walk(n){
 const options={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributeNames};
 const observer=new MutationObserver(records=>{
  observer.disconnect();
+ if(lang!=='en')return;
  for(const r of records){if(r.type==='characterData')translateText(r.target);else if(r.type==='attributes')translateAttrs(r.target);else for(const n of r.addedNodes)walk(n)}
  observer.observe(lab,options);
 });
@@ -680,7 +681,7 @@ function setLanguage(next){
  document.documentElement.lang=lang;
  toggle.textContent=lang==='en'?'中文':'EN';toggle.lang=lang==='en'?'zh-CN':'en';
  toggle.setAttribute('aria-label',lang==='en'?'切换到中文':'Switch to English');
- walk(lab);observer.observe(lab,options);
+ walk(lab);if(lang==='en')observer.observe(lab,options);
  try{localStorage.setItem('cube-logic-language',lang)}catch{}
  document.dispatchEvent(new Event('cube-logic-language-change'));
 }

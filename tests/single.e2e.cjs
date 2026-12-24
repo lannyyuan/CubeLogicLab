@@ -14,7 +14,7 @@ const browser=await chromium.launch();try{
  console.log('OPEN',await p.evaluate(()=>({origin:window.origin,loc:location.origin,secure:isSecureContext})));
  await p.waitForFunction(()=>{const s=cubeDistance.snapshot();return !s.job&&s.stats.completed>0},null,{timeout:45000});
  let s=await p.evaluate(()=>cubeDistance.snapshot());console.log('HUD',JSON.stringify(s.entry),JSON.stringify(s.stats));
- assert.equal(s.stats.errors,0);assert.equal(s.entry.values.short.upper,4);assert(s.entry.values.short.proven);assert.equal(s.entry.values.lbl.upper,124);assert.equal(s.entry.values.cfop.upper,57);
+ assert.equal(s.stats.errors,0);assert.equal(s.entry.values.short.upper,4);assert(s.entry.values.short.proven);assert.equal(s.entry.values.lbl.upper,86);assert.equal(s.entry.values.cfop.upper,57);
  console.log('PASS offline worker and three verified distance results');
  const before=await p.evaluate(()=>cubeLogic.state());await p.click('#helpToggle');assert.equal(await p.locator('#ksSheet button').count(),18);
  for(const k of 'qwertyasdfghzxcvbn'){const n=await p.evaluate(()=>cubeLogic.history().length);await p.keyboard.press(k);assert.equal(await p.evaluate(()=>cubeLogic.history().length),n+1)}
@@ -24,7 +24,7 @@ const browser=await chromium.launch();try{
  await p.evaluate(()=>cubeLogic.loadActual(CubeModel.applyMoves(CubeModel.solvedState(CubeModel.PUBLIC_SCHEME),"R U F L").join('')));
  await p.click('#solveBoth');await p.waitForFunction(()=>!document.querySelector('#solveBoth').disabled&&cubeLogic.comparison()?.routes.length===3,null,{timeout:90000});
  console.log('PASS explicit solve',await p.evaluate(()=>cubeLogic.routes().map(r=>({id:r.id,n:r.moves.length,optimal:r.optimal}))));
- await p.locator('[data-id=lbl] .teach-route').click();
+ await p.locator('#learnCurrentStep').click();
  const f=await (await p.locator('#lessonFrame').elementHandle()).contentFrame();
  await f.waitForFunction(()=>window.solutionLesson?.snapshot(),null,{timeout:30000});
  await f.waitForFunction(()=>solutionLesson.snapshot().steps?.length>0,null,{timeout:30000});
@@ -44,6 +44,14 @@ const browser=await chromium.launch();try{
  console.log('PASS mobile width and embedded lesson layout');
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  console.log('PASS no HTTP requests, no page errors');
+ const first=await ctx.newPage();
+ first.on('pageerror',e=>errors.push(e.message));
+ await first.goto(pathToFileURL(target).href);
+ await first.click('#littleStart');
+ const starter=await (await first.locator('#lessonFrame').elementHandle()).contentFrame();
+ await starter.waitForFunction(()=>location.hash==='#0.1'&&document.body.dataset.lessonKind==='little',null,{timeout:7000});
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ console.log('PASS offline Starter opens at chapter 0.1');
  await ctx.close();
  const prefs=await browser.newContext({offline:true});
  await prefs.addInitScript(()=>{try{localStorage.setItem('cube-logic-language','zh-CN')}catch{}});

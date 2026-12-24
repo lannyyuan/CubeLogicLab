@@ -1492,24 +1492,35 @@ function toKociembaFacelets(cp, co, ep, eo) {
   return facelets.join("");
 }
 var sum = (arr) => arr.reduce((a, v) => a + v, 0);
+// One owner per browser BluetoothDevice. An old callback cannot close a newer link.
+var ganOwners = new WeakMap();
+var knownGanServices = new WeakMap();
 var GanCubeClassicConnection = class _GanCubeClassicConnection {
-  constructor(device, commandCharacteristic, stateCharacteristic, encrypter, driver) {
+  constructor(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner) {
+    this.owner = owner;
+    this.closed = false;
+    this.writes = Promise.resolve();
     this.onStateUpdate = async (evt) => {
       var characteristic = evt.target;
       var eventMessage = characteristic.value;
+      this.owner.trace("packet",{bytes:eventMessage?.byteLength||0});
       if (eventMessage && eventMessage.byteLength >= 16) {
+        try {
         var decryptedMessage = this.encrypter.decrypt(new Uint8Array(eventMessage.buffer));
         var cubeEvents = await this.driver.handleStateEvent(this, decryptedMessage);
-        cubeEvents.forEach((e) => this.events$.next(e));
+        if (!this.closed) cubeEvents.forEach((e) => this.events$.next(e));
+        } catch(error) { this.owner.trace("decode-error",{stage:"decode",error}); }
       }
     };
-    this.onDisconnect = async () => {
+    this.onDisconnect = (event) => {
+      if (event?.type === "gattserverdisconnected" && this.device.gatt?.connected) return;
+      if (this.closed) return;
+      this.owner.trace("link.end",{source:event?.reason||"gatt",connected:this.device.gatt?.connected});
+      this.closed = true;
       this.device.removeEventListener("gattserverdisconnected", this.onDisconnect);
       this.stateCharacteristic.removeEventListener("characteristicvaluechanged", this.onStateUpdate);
-      this.events$.next({ timestamp: now(), type: "DISCONNECT" });
+      this.events$.next({ timestamp: now(), type: "DISCONNECT", reason: event?.reason || "gatt" });
       this.events$.unsubscribe();
-      return this.stateCharacteristic.stopNotifications().catch(() => {
-      });
     };
     this.device = device;
     this.commandCharacteristic = commandCharacteristic;
@@ -1518,11 +1529,21 @@ var GanCubeClassicConnection = class _GanCubeClassicConnection {
     this.driver = driver;
     this.events$ = new Subject();
   }
-  static async create(device, commandCharacteristic, stateCharacteristic, encrypter, driver) {
-    var conn = new _GanCubeClassicConnection(device, commandCharacteristic, stateCharacteristic, encrypter, driver);
+  static async create(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner) {
+    owner.check();
+    var conn = new _GanCubeClassicConnection(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner);
     conn.device.addEventListener("gattserverdisconnected", conn.onDisconnect);
     conn.stateCharacteristic.addEventListener("characteristicvaluechanged", conn.onStateUpdate);
-    await conn.stateCharacteristic.startNotifications();
+    try {
+      await owner.step("notifications",()=>conn.stateCharacteristic.startNotifications());
+      owner.check();
+      if (conn.closed || device.gatt.connected === false) throw new DOMException("Disconnected during notifications","NetworkError");
+    }
+    catch (error) {
+      device.removeEventListener("gattserverdisconnected", conn.onDisconnect);
+      stateCharacteristic.removeEventListener("characteristicvaluechanged", conn.onStateUpdate);
+      throw error;
+    }
     return conn;
   }
   get deviceName() {
@@ -1531,20 +1552,45 @@ var GanCubeClassicConnection = class _GanCubeClassicConnection {
   get deviceMAC() {
     return this.device.mac || "00:00:00:00:00:00";
   }
-  async sendCommandMessage(message) {
+  async sendCommandMessage(message, command="REQUEST_HISTORY") {
+    const queued=performance.now();
     var encryptedMessage = this.encrypter.encrypt(message);
-    return this.commandCharacteristic.writeValue(encryptedMessage);
+    // History recovery and the lab's reads share the same GATT command channel.
+    const write = this.writes.then(async () => {
+      // The Lab can refresh its subscription without changing the GATT owner.
+      if (this.closed || ganOwners.get(this.device) !== this.owner)
+        throw new DOMException("Disconnected", "NetworkError");
+      const t=performance.now(),stage="write."+command;
+      this.owner.trace("write",{command,queued:Math.round(t-queued)});
+      try{
+        const result=await this.commandCharacteristic.writeValue(encryptedMessage);
+        this.owner.trace("written",{command,ms:Math.round(performance.now()-t)});
+        return result;
+      }catch(error){
+        this.owner.trace("write-error",{command,stage,error,ms:Math.round(performance.now()-t)});
+        throw error;
+      }
+    });
+    this.writes = write.catch(() => {});
+    return write;
+  }
+  async renewNotifications() {
+    if(this.closed || ganOwners.get(this.device)!==this.owner) return;
+    await this.owner.step("renew",()=>this.stateCharacteristic.startNotifications());
   }
   async sendCubeCommand(command) {
     var commandMessage = this.driver.createCommandMessage(command);
     if (commandMessage) {
-      return this.sendCommandMessage(commandMessage);
+      return this.sendCommandMessage(commandMessage,command.type);
     }
   }
-  async disconnect() {
-    await this.onDisconnect();
-    if (this.device.gatt?.connected) {
-      this.device.gatt?.disconnect();
+  async disconnect(reason = "manual") {
+    if (this.closed) return;
+    // Disconnect ends notifications. Never wait for stopNotifications and then
+    // disconnect a BluetoothDevice that may already have been opened again.
+    this.onDisconnect({reason});
+    if (ganOwners.get(this.device) === this.owner && this.device.gatt?.connected) {
+      this.device.gatt.disconnect();
     }
   }
 };
@@ -1706,10 +1752,10 @@ var GanGen2ProtocolDriver = class {
       cubeEvents.push({
         type: "BATTERY",
         timestamp,
-        batteryLevel: Math.min(batteryLevel, 100)
+        batteryLevel: batteryLevel <= 100 ? batteryLevel : null
       });
     } else if (eventType == 13) {
-      conn.disconnect();
+      conn.disconnect("cube");
     }
     return cubeEvents;
   }
@@ -1773,7 +1819,10 @@ var GanGen3ProtocolDriver = class {
       }
     }
     if (conn && this.moveBuffer.length > 16) {
-      conn.disconnect();
+      // Let the Lab reconcile an authoritative snapshot instead of dropping BLE.
+      this.moveBuffer.length = 0;
+      this.lastSerial = -1;
+      evictedEvents.push({type:"GAP", timestamp:now()});
     }
     return evictedEvents;
   }
@@ -1926,10 +1975,10 @@ var GanGen3ProtocolDriver = class {
         cubeEvents.push({
           type: "BATTERY",
           timestamp,
-          batteryLevel: Math.min(batteryLevel, 100)
+          batteryLevel: batteryLevel <= 100 ? batteryLevel : null
         });
       } else if (eventType == 17) {
-        conn.disconnect();
+        conn.disconnect("cube");
       }
     }
     return cubeEvents;
@@ -1996,7 +2045,10 @@ var GanGen4ProtocolDriver = class {
       }
     }
     if (conn && this.moveBuffer.length > 16) {
-      conn.disconnect();
+      // Let the Lab reconcile an authoritative snapshot instead of dropping BLE.
+      this.moveBuffer.length = 0;
+      this.lastSerial = -1;
+      evictedEvents.push({type:"GAP", timestamp:now()});
     }
     return evictedEvents;
   }
@@ -2189,10 +2241,10 @@ var GanGen4ProtocolDriver = class {
       cubeEvents.push({
         type: "BATTERY",
         timestamp,
-        batteryLevel: Math.min(batteryLevel, 100)
+        batteryLevel: batteryLevel <= 100 ? batteryLevel : null
       });
     } else if (eventType == 234) {
-      conn.disconnect();
+      conn.disconnect("cube");
     }
     return cubeEvents;
   }
@@ -2221,7 +2273,7 @@ function extractMAC(manufacturerData) {
 async function autoRetrieveMacAddress(device) {
   return new Promise((resolve) => {
     if (typeof device.watchAdvertisements != "function") {
-      resolve(null);
+      return resolve(null);
     }
     var abortController = new AbortController();
     var onAdvEvent = (evt) => {
@@ -2240,8 +2292,22 @@ async function autoRetrieveMacAddress(device) {
     setTimeout(onAbort, 1e4);
   });
 }
-async function connectGanCube(customMacAddressProvider) {
-  var device = await navigator.bluetooth.requestDevice({
+// CubeLogic: reuse only the BluetoothDevice granted during this session.
+async function connectGanCube(customMacAddressProvider, previousDevice = null, current = () => true, selected = () => {}, diagnostic = () => {}) {
+  const trace=(event,data)=>{try{ diagnostic(event,data); }catch{}};
+  const step=async(stage,op)=>{
+    const t=performance.now();
+    trace("stage",{stage});
+    try{
+      const value=await op();
+      trace("stage-ok",{stage,ms:Math.round(performance.now()-t)});
+      return value;
+    }catch(error){
+      trace("stage-error",{stage,ms:Math.round(performance.now()-t),error});
+      throw error;
+    }
+  };
+  var device = previousDevice ?? await step("picker",()=>navigator.bluetooth.requestDevice({
     filters: [
       { namePrefix: "GAN" },
       { namePrefix: "MG" },
@@ -2249,45 +2315,78 @@ async function connectGanCube(customMacAddressProvider) {
     ],
     optionalServices: [GAN_GEN2_SERVICE, GAN_GEN3_SERVICE, GAN_GEN4_SERVICE],
     optionalManufacturerData: GAN_CIC_LIST
-  });
+  }));
   var mac = customMacAddressProvider && await customMacAddressProvider(device, false) || await autoRetrieveMacAddress(device) || customMacAddressProvider && await customMacAddressProvider(device, true);
   if (!mac)
     throw new Error("Unable to determine cube MAC address, connection is not possible!");
+  const owner = {step, trace(event,data){if(ganOwners.get(device)===owner)trace(event,data)}, check() {
+    if (!current() || ganOwners.get(device) !== owner) throw new DOMException("Cancelled", "AbortError");
+  }};
+  if (!current()) throw new DOMException("Cancelled", "AbortError");
+  ganOwners.set(device, owner);
+  selected(device, mac);
   device.mac = mac;
   var salt = new Uint8Array(device.mac.split(/[:-\s]+/).map((c) => parseInt(c, 16)).reverse());
-  var gatt = await device.gatt.connect();
-  var services = await gatt.getPrimaryServices();
+  var gatt = await step("gatt",()=>device.gatt.connect());
+  owner.check();
+  // Reuse only the UUID, never a stale GATT service or characteristic object.
+  async function discover() {
+    const uuid=knownGanServices.get(device);
+    if(uuid && typeof gatt.getPrimaryService==="function"){
+      try { return [await step("services",()=>gatt.getPrimaryService(uuid))]; }
+      catch(e){
+        if(e.name!=="NotFoundError") throw e;
+        knownGanServices.delete(device);
+        owner.check();
+      }
+    }
+    return step("services",()=>gatt.getPrimaryServices());
+  }
+  var services;
+  try { services = await discover(); }
+  catch (error) {
+    // Some adapters drop the link between connect and discovery. Retry discovery once.
+    if (gatt.connected || error.name !== "NetworkError") throw error;
+    await new Promise(resolve => setTimeout(resolve, 350));
+    owner.check();
+    gatt = await step("gatt",()=>device.gatt.connect());
+    owner.check();
+    services = await discover();
+  }
   var conn = null;
+  owner.check();
+  let serviceUUID;
   for (let service of services) {
-    let serviceUUID = service.uuid.toLowerCase();
+    serviceUUID = service.uuid.toLowerCase();
     if (serviceUUID == GAN_GEN2_SERVICE) {
-      let commandCharacteristic = await service.getCharacteristic(GAN_GEN2_COMMAND_CHARACTERISTIC);
-      let stateCharacteristic = await service.getCharacteristic(GAN_GEN2_STATE_CHARACTERISTIC);
+      let commandCharacteristic = await step("GEN2.COMMAND",()=>service.getCharacteristic(GAN_GEN2_COMMAND_CHARACTERISTIC));
+      let stateCharacteristic = await step("GEN2.STATE",()=>service.getCharacteristic(GAN_GEN2_STATE_CHARACTERISTIC));
       let key = device.name?.startsWith("AiCube") ? GAN_ENCRYPTION_KEYS[1] : GAN_ENCRYPTION_KEYS[0];
       let encrypter = new GanGen2CubeEncrypter(new Uint8Array(key.key), new Uint8Array(key.iv), salt);
       let driver = new GanGen2ProtocolDriver();
-      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver);
+      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner);
       break;
     } else if (serviceUUID == GAN_GEN3_SERVICE) {
-      let commandCharacteristic = await service.getCharacteristic(GAN_GEN3_COMMAND_CHARACTERISTIC);
-      let stateCharacteristic = await service.getCharacteristic(GAN_GEN3_STATE_CHARACTERISTIC);
+      let commandCharacteristic = await step("GEN3.COMMAND",()=>service.getCharacteristic(GAN_GEN3_COMMAND_CHARACTERISTIC));
+      let stateCharacteristic = await step("GEN3.STATE",()=>service.getCharacteristic(GAN_GEN3_STATE_CHARACTERISTIC));
       let key = GAN_ENCRYPTION_KEYS[0];
       let encrypter = new GanGen3CubeEncrypter(new Uint8Array(key.key), new Uint8Array(key.iv), salt);
       let driver = new GanGen3ProtocolDriver();
-      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver);
+      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner);
       break;
     } else if (serviceUUID == GAN_GEN4_SERVICE) {
-      let commandCharacteristic = await service.getCharacteristic(GAN_GEN4_COMMAND_CHARACTERISTIC);
-      let stateCharacteristic = await service.getCharacteristic(GAN_GEN4_STATE_CHARACTERISTIC);
+      let commandCharacteristic = await step("GEN4.COMMAND",()=>service.getCharacteristic(GAN_GEN4_COMMAND_CHARACTERISTIC));
+      let stateCharacteristic = await step("GEN4.STATE",()=>service.getCharacteristic(GAN_GEN4_STATE_CHARACTERISTIC));
       let key = GAN_ENCRYPTION_KEYS[0];
       let encrypter = new GanGen4CubeEncrypter(new Uint8Array(key.key), new Uint8Array(key.iv), salt);
       let driver = new GanGen4ProtocolDriver();
-      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver);
+      conn = await GanCubeClassicConnection.create(device, commandCharacteristic, stateCharacteristic, encrypter, driver, owner);
       break;
     }
   }
   if (!conn)
     throw new Error("Can't find target BLE services - wrong or unsupported cube device model");
+  knownGanServices.set(device, serviceUUID);
   return conn;
 }
 export {

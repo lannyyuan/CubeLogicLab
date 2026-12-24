@@ -1,0 +1,59 @@
+#littleEntry,#littleNav>a{display:inline-block;text-decoration:none;color:var(--accent);border:1px solid var(--border);border-radius:7px;padding:7px 10px;letter-spacing:normal;font-size:14px;font-weight:650}
+#littleNav{margin:0 0 12px}
+#littleCoach,#littlePanel{display:none}
+[data-lesson-kind=little] :is(#littleCoach,#littlePanel){display:block}
+[data-lesson-kind=little] :is(.insight,#cards,#layers,#chapterExercise,#lessonNotice,.formula,.practice,#mobileMore){display:none!important}
+[data-lesson-kind=little] .workspace{grid-template-columns:100%;min-height:0;padding:4px}
+[data-lesson-kind=little] #cube{height:clamp(225px,34vh,370px)}
+[data-lesson-kind=little] .controlbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+[data-lesson-kind=little] .controlbar .scrub{display:block}
+[data-lesson-kind=little] #littleEntry{display:none}
+#littleCoach p{color:var(--muted);line-height:1.75}
+.littleTask,.littleOptions{display:flex;align-items:center;gap:8px;margin:10px 0}
+.littleOptions{flex-wrap:wrap;justify-content:center}
+.littleTask{padding:10px;border:1px solid var(--border);border-radius:10px;background:#101a26}
+.littleTask [role=status]{flex:1;font-size:15px;white-space:pre-wrap}
+.littleTask>div:last-child{display:flex;gap:5px;flex-wrap:wrap}
+#littlePanel[data-won=true] .littleTask{border-color:var(--accent);color:var(--accent)}
+.mini{width:61px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;flex-shrink:0}
+.mini i{aspect-ratio:1;border-radius:3px}
+.littleArrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.littleArrows>div{display:flex;align-items:center;justify-content:space-around;gap:4px}
+.littleArrows span{color:var(--muted);font-size:12px}
+.littleArrows button{padding:3px;flex:1;font-size:19px;min-height:40px}
+#littlePanel button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#163e43}
+#littlePanel button[aria-pressed=true]:disabled{opacity:1;color:var(--amber);border-color:var(--amber)}
+#littlePanel button:disabled{cursor:default}
+@media(max-width:1000px){#littleCoach{grid-column:auto}}
+@media(max-width:720px){
+#lesson header{gap:6px}#littleEntry{padding:5px 6px;font-size:12px}
+[data-lesson-kind=little] .stage{width:100%;min-width:0}
+[data-lesson-kind=little] #cube{height:clamp(188px,26vh,240px)}
+[data-lesson-kind=little] .stagehead h1{font-size:20px}
+.littleTask{padding:7px;gap:8px;flex-wrap:wrap}.littleTask [role=status]{font-size:13px;min-width:120px}
+.littleTask>div:last-child{max-width:88px;justify-content:center}
+.mini{width:49px}
+.littleArrows>div{flex-wrap:wrap;gap:3px}
+.littleArrows span{width:100%;text-align:center}
+#littlePanel button,#littlePanel select{padding:5px 8px}
+.littleOptions{gap:4px;font-size:12px}
+#littleLevel{max-width:143px}
+.littleArrows button{min-width:36px}
+}
+
+.littleLive{padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.littleLive>div{display:flex;gap:6px;justify-content:space-between;margin-top:12px;text-align:center;color:var(--muted);font-size:12px}
+.littleLive>div>div{width:30%}.littleLive .mini{width:100%;margin-bottom:5px}
+@media(max-width:720px){#littleCoach{order:1;width:100%}.littleLive>div{max-width:260px}}
+.littleCompare{display:flex;align-items:center;gap:7px;text-align:center;font-size:11px;color:var(--muted)}
+.littleCompare .mini{width:51px;margin-bottom:2px}
+.littleCompare .missing{outline:2px solid var(--amber);outline-offset:-1px}
+.littleProgress{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:var(--accent)}
+#littlePanel [data-little=learnR],#returnLittle{color:var(--accent);border-color:#407872}
+#returnLittle[hidden],#littleEntry[hidden]{display:none}
+@media(max-width:720px){
+ .littleCompare{gap:4px}.littleCompare .mini{width:43px}
+ .littleTask>div:last-child{justify-content:flex-end;max-width:none;margin-left:auto}
+ .littleTask [role=status]{min-width:105px}
+ #returnLittle{padding:5px;font-size:12px}
+}

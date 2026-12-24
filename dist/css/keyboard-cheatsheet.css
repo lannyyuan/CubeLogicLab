@@ -19,7 +19,6 @@
 #lab .ks-key:hover kbd,#lab .ks-key:focus-visible kbd,#lab .ks-key.ks-on kbd{background:#087dde;box-shadow:0 3px 0 #065da3}
 #lab .ks-status{display:flex;justify-content:space-between;gap:5px;margin-top:5px;padding:4px 8px;border:1px solid #dce4ee;border-radius:8px;background:#fff;color:#61738a;font-size:11px}
 #lab .ks-status strong{color:#126bb5}
-#lab #labLiveDock{top:var(--ks-top-height,56px)}
 @media(max-width:640px){#lab #helpDock{max-height:44dvh;padding:5px}#lab .ks-sheet{gap:3px}#lab .ks-panel{padding:2px}#lab .ks-item{grid-template-columns:20px minmax(0,1fr) 20px;min-height:66px}#lab .ks-item svg{height:64px}#lab .ks-key kbd{width:19px;height:21px;font-size:12px}#lab .ks-key span{font-size:14px}#lab .ks-head{font-size:12px;top:-5px}#lab .ks-head small,#lab .ks-status small{display:none}#lab .ks-status{font-size:10px}}
 
 /* Sticky controls are already visible; cancel the document scroll padding only for them. */

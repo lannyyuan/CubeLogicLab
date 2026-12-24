@@ -40,10 +40,18 @@ function put(e,k,upper,source,proven=false){
 function seedRoutes(){
  for(const r of api.routes()){
   if(seenRoutes.has(r))continue;seenRoutes.add(r);
-  for(let i=0;i<r.ids.length;i++){
-   const s=canonical(api.stateAt(r.ids[i]));if(!s)continue;
-   put(entry(s),r.id,r.moves.length-i,i===0?'solver':'path',r.id==='short'&&!!r.optimal);
+  const epoch=ctx.epoch;
+  function fill(i){
+   if(ctx.epoch!==epoch)return;
+   const end=Math.min(i+24,r.ids.length);
+   for(;i<end;i++){
+    const s=canonical(api.stateAt(r.ids[i]));if(!s)continue;
+    put(entry(s),r.id,r.moves.length-i,i===0?'solver':'path',r.id==='short'&&!!r.optimal);
+   }
+   if(i<r.ids.length)setTimeout(()=>fill(i),0);
+   else if(ctx.node!==r.origin)show();
   }
+  fill(0);
  }
 }
 function cost(a,b){
@@ -82,6 +90,10 @@ function show(){
   el.querySelector('strong').textContent=!v?'—':k==='short'?(v.proven?'':'≤')+v.upper:(v.source==='estimate'?'≈':'')+v.upper;
   el.dataset.source=v?.source||'unknown';
   el.title=!v?tr('尚无有效解','No verified solution yet'):k==='short'?tr('最短距离范围 '+e.lower+'–'+v.upper+(v.proven?' · 已证明最优':' · 尚未证明最优'),'Optimal distance '+e.lower+'–'+v.upper+(v.proven?' · proven':' · not proven')):tr(v.source==='estimate'?'基于历史有效解的上界估算':'已知有效路线剩余步数',v.source==='estimate'?'Upper estimate from a known route':'Remaining moves on a verified route');
+  if(k==='short'&&v&&!v.proven&&v.upper>20&&M.validate([...current]).ok){
+   el.querySelector('strong').textContent='≤20';
+   el.title=tr('理论上界 20 HTM · 已知解 ','Theoretical limit 20 HTM · known solution ')+v.upper+' HTM';
+  }
   el.setAttribute('aria-label',el.textContent+' · '+el.title);
  }
  const trend=root.querySelector('[data-distance-trend]'),dir=root.dataset.direction;trend.textContent=({closer:'↓',farther:'↑',same:'→',unknown:''})[dir];trend.dataset.trend=dir;trend.title=tr(({closer:'接近目标',farther:'远离目标',same:'距离持平',unknown:'变化未确定'})[dir],({closer:'Closer',farther:'Farther',same:'Same distance',unknown:'Direction unknown'})[dir]);
@@ -117,7 +129,7 @@ function start(mode){
  const val=M.validate([...current]);if(!val.ok){e.attempts[mode]=true;return;}
  e.attempts[mode]=true;steps=0;
  if(!worker){
-  worker=new Worker('puzzles/cube3/distance.worker.js?v=0.6.11');
+  worker=new Worker('puzzles/cube3/distance.worker.js?v=0.6.12-r10'+(new URLSearchParams(location.search).get('solver')==='wasm'?'&solver=wasm':''));
   worker.onmessage=receive;
   worker.onerror=()=>{stats.errors++;stopWorker();show();schedule();};
  }

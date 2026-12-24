@@ -1,5 +1,6 @@
 // Distance-only worker. Reuse the existing verified algorithms; never create history nodes.
 const revision=self.location.search||'';
+importScripts('../../js/route-tools.js'+revision);
 importScripts('lbl.worker.js'+revision);
 const lblDistanceHandler=self.onmessage;
 importScripts('cfop.worker.js'+revision);
@@ -12,7 +13,7 @@ function teaching(handler,data){
  try{self.postMessage=r=>{result=r};handler({data:{id:data.id,cmd:'solve',payload:data}});}
  finally{self.postMessage=original;}
  if(!result?.ok)throw Error(result?.error||'no result');
- return result.moves;
+ return RouteTools.compact(result).moves;
 }
 async function evaluateDistance(d){
  const start=performance.now(),budget=d.mode==='idle'?3000:500;let coldMs=0;
@@ -34,20 +35,20 @@ async function evaluateDistance(d){
  let incumbent=null;
  function accept(m){m=normalize(m);if(verified(d.facelets,m)&&(!incumbent||m.length<incumbent.length)){incumbent=m;best=Math.min(best,m.length);result('short',m);}}
  if(d.mode==='idle'&&Date.now()<end){
-  const exact=shortSearch(d.facelets);
+  const proof=boundedSearch(d.facelets), exact=proof.moves;
   if(exact&&verified(d.facelets,exact)){result('short',exact,true);return;}
-  if(exact===null)send({id:d.id,type:'lower',lower:9});
+  if(proof.status==='EXHAUSTED')send({id:d.id,type:'lower',lower:proof.lower});
  }
  // Existing two-phase engine has an explicit deadline. No five-second baseline fallback in HUD.
  for(const shift of [0,1,2]){
   if(Date.now()>=end||best<=1)break;
   const p=rotatedProblem(d.facelets,shift),cap=Math.min(22,Number.isFinite(best)?Math.max(1,best-1):22);
-  try{accept(p.unmap(toks(Cube.fromString(p.f).solve(cap,end))));}
+  try{accept(p.unmap(solveDepth(p.f,cap,end)));}
   catch(e){if(!/timeout|nosolution/.test(String(e)))send({id:d.id,type:'error',kind:'short',error:String(e.message||e)});}
  }
 }
 self.onmessage=async({data:d})=>{
  try{await evaluateDistance(d);}
  catch(e){send({id:d.id,type:'error',kind:'worker',error:String(e.message||e)});}
- finally{send({id:d.id,type:'done'});}
+ finally{send({id:d.id,type:'done',...backendInfo()});}
 };

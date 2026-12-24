@@ -1,13 +1,14 @@
-import {sendGanMessage} from './gan-lesson-channel.js?v=0.6.11';
-import {moves, cisMove, inverse, same, escape, tr} from './lesson-moves.js?v=0.6.11';
-import {stageChapters,stageScramble} from './lesson-stage-data.js?v=0.6.11';
+import {renderCoach} from './lbl-coach.js?v=0.6.12-r5';
+import {sendGanMessage} from './gan-lesson-channel.js?v=0.6.12-r1';
+import {moves, cisMove, inverse, same, escape, tr} from './lesson-moves.js?v=0.6.12';
+import {stageChapters,stageScramble} from './lesson-stage-data.js?v=0.6.12-r5';
 
 const $ = id => document.getElementById(id);
 const M = CubeModel;
 const sections = [
-  [['第一层','First layer'],{cross:[2,'十字','Cross'],corners:[3,'底层角','First-layer corners']}],
+  [['第一层','First layer'],{cross:[2,'黄花与底十字','Daisy and yellow cross'],corners:[3,'底层角','First-layer corners']}],
   [['第二层','Second layer'],{middle:[4,'中层棱','Middle edges']}],
-  [['第三层','Third layer'],{topcross:[5,'顶层十字','Top cross'],topedges:[6,'顶层棱归位','Top edges'],topcorners:[6,'顶角归位','Top corners'],twist:[6,'顶角翻转','Corner twists'],auf:[6,'对齐','Final alignment']}],
+  [['第三层','Third layer'],{topcross:[5,'白色十字','White cross'],topedges:[6,'顶层棱归位','Top edges'],topcorners:[6,'顶角归位','Top corners'],twist:[6,'顶角翻转','Corner twists'],auf:[6,'对齐','Final alignment']}],
 ];
 const groups = Object.assign({}, ...sections.map(([,group])=>group));
 const axes = {x:[1,0,0],y:[0,1,0],z:[0,0,1]};
@@ -25,7 +26,7 @@ const button = (text,attr='') => '<button type="button" '+attr+'>'+escape(text)+
 function computePlan(facelets,scheme) {
   return new Promise((resolve,reject)=>{
     let worker;
-    try { worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.11') }
+    try { worker=new Worker('puzzles/cube3/lbl.worker.js?v=0.6.12-r5') }
     catch(error){reject(error);return}
     const finish = (error,value) => {
       clearTimeout(timer);worker.terminate();
@@ -52,7 +53,7 @@ export function attachSolutionLesson(engine) {
   const first=()=>demo()?active.steps.findIndex(s=>demo().groups.includes(s.group)):0;
   const language=()=>tr('zh','en');
   // Step texts name colors in the solver's working frame; the worker reports that frame's centers.
-  const format=(key,params={})=>key?CubeLabLBL.translate(key,params,language(),active.textScheme||active.scheme):'';
+  const format=(key,params={})=>key?CubeYellow.text(key,params,language(),active.textScheme||active.scheme):'';
   const stop=()=>{
     if(animation)engine.state.progress=animation.startProgress;
     auto=false;animation=null;cancelAnimationFrame(frame);frame=0;
@@ -84,6 +85,7 @@ export function attachSolutionLesson(engine) {
     return face+move.slice(1);
   }
   function go(index, cursor=0) {
+    invalidate();
     const current=active.steps[index], s=engine.state, c=state();
     if(!current||demo()&&!demo().groups.includes(current.group))return;
     c.index=index;c.event=cursor;c.partial=null;c.error=null;c.offPlan=false;c.answer=null;c.revealed=cursor>0;
@@ -109,7 +111,7 @@ export function attachSolutionLesson(engine) {
       }
     }
     engine.state.override=stickers;c.offPlan=true;slip(c);
-    notice(tr('画面已显示手上魔方的实际状态，它偏离了当前步骤（红框）。撤回最后几步，或从当前状态重新打开解法。','The view shows the cube in your hands; it is off the current step (red box). Undo the last turns, or reopen the solution from this state.'));
+    notice(tr('已显示实物局面。可以撤回，也可以停一下，继续新路线。','Showing the physical cube. Undo, or pause for a new route.'));
     engine.render();
   }
   function advanceEvent(count=1) {
@@ -123,6 +125,44 @@ export function attachSolutionLesson(engine) {
     if(c.event===step().events.length)c.furthest=Math.max(c.furthest,c.index+1);
   }
   function record(fn) {engine.change(fn,false)}
+  // A confirmed move is authoritative immediately. Only replace the route after
+  // a quiet interval, giving the learner time to undo or complete a half turn.
+  let retryTimer,scheduledFor,revision=0;
+  const shown=()=>engine.stateAt().map(i=>engine.colors[i]).join('');
+  const actual=()=>engine.gan.stickers?.map(i=>engine.gan.palette[i]).join('');
+  const disturbed=()=>!!(state()?.error||state()?.offPlan);
+  function invalidate(){
+    clearTimeout(retryTimer);retryTimer=null;revision++;
+  }
+  function replan(){
+    if(!active||demo())return;
+    const mode=state().mode, follow=mode==='physical';
+    if(follow&&engine.gan.status!=='live')return;
+    const facelets=follow?actual():shown();
+    if(!facelets)return;
+    invalidate();
+    const version=revision, prior=active;
+    const current=()=>version===revision&&active===prior&&state()?.mode===mode&&
+      (follow?engine.gan.status==='live'&&actual()===facelets:shown()===facelets);
+    load({...active.plan,facelets,follow,step:0,group:null,formula:false,detached:true},
+      {current,mode,skip:state().skip,continuous:state().continuous});
+  }
+  function schedule(){
+    invalidate();
+    if(!active||demo()||state()?.mode!=='physical'||engine.gan.status!=='live'||!disturbed())return;
+    scheduledFor=actual();const stamp=revision;
+    retryTimer=setTimeout(()=>{
+      if(stamp===revision&&disturbed()&&state()?.mode==='physical')replan();
+    },M.isSolved([...actual()])?0:1700);
+  }
+  window.addEventListener('lab-hide',()=>{invalidate();pending++});
+  window.addEventListener('starter-lbl',({detail})=>{
+    const {facelets,follow}=detail;
+    if(follow&&(engine.gan.status!=='live'||actual()!==facelets))return;
+    load({caseId:0,nodeId:0,routeKey:'starter',name:tr('从启蒙继续','From Starter'),
+      facelets,follow,step:0,detached:true});
+  });
+  window.addEventListener('starter-return',()=>reset());
   function renderOutline() {
     const host=$('solutionOutline');
     if(!active){
@@ -134,6 +174,14 @@ export function attachSolutionLesson(engine) {
     host.innerHTML='<h2>'+escape((demo()?tr(...demo().title):tr('我的解法','My solution'))+' · '+active.plan.name)+'</h2>';
     if(demo()&&resumePlan){
       const back=document.createElement('button');back.type='button';back.textContent=tr('返回我的解法','Resume my solution');back.onclick=()=>load(resumePlan);host.append(back);
+    }
+    if(demo()){
+      const live=document.createElement('button');
+      live.id='useMyCube';
+      live.textContent=engine.gan.status==='live'?tr('用 GAN 当前局面学','Use my GAN position'):tr('用实验室局面学','Use my Lab position');
+      live.hidden=parent===window;
+      live.onclick=()=>send('solution-request',{source:engine.gan.status==='live'?'physical':'case'});
+      host.append(live);
     }
     if(!active.moves.length)return;
     const c=state();
@@ -206,7 +254,7 @@ export function attachSolutionLesson(engine) {
       '<label><input id="caseContinuous" type="checkbox" '+(c.continuous?'checked':'')+'>'+tr('连续播放','Play continuously')+'</label>'+
       '<label><input id="caseSkip" type="checkbox" '+(c.skip?'checked':'')+'>'+tr('跳过猜测','Skip prediction')+'</label>';
     $('caseModes').querySelectorAll('[data-case-mode]').forEach(b=>b.onclick=()=>{
-      const mode=b.dataset.caseMode;
+      invalidate();const mode=b.dataset.caseMode;
       if(mode==='physical'){
         send('solution-request',{source:'physical'});return;
       }
@@ -278,7 +326,8 @@ export function attachSolutionLesson(engine) {
     $('courseDrawer').setAttribute('aria-expanded',String(drawer));
     document.body.classList.toggle('course-drawer-open',drawer);
     renderOutline();
-    $('lessonGanFollow').hidden=true;
+    $('lessonGanFollow').hidden=demo()||engine.gan.status!=='live'&&engine.gan.link!=='changed'||state().mode==='physical'&&engine.gan.status==='live';
+    if(engine.gan.status==='live')$('lessonGanFollow').textContent=tr('回到 GAN','Back to GAN');
     document.querySelector('.formula').hidden=true;document.querySelector('.practice').hidden=true;
     for(const id of caseElements)$(id).hidden=!active.moves.length;
     $('pieceDetail').hidden=true;$('piecePicker').hidden=true;$('questions').hidden=true;
@@ -287,15 +336,27 @@ export function attachSolutionLesson(engine) {
     $('modeTag').textContent=tr('逐层法','Layer by layer');
     $('title').textContent=demo()?tr(...demo().title):tr('我的解法','My solution');
     $('subtitle').textContent=demo()?tr(...demo().goal):active.plan.name;
+    if(active.frame)engine.state.viewBasis=null; // An explicit regrip already accounts for the changed centres.
+    const front=[...M.FACES].find(f=>displayLab(f)[0]==='F');
+    const physical=state().mode==='physical';
+    renderCoach({engine,step:step(),finished:!eventAt(),demo:demo(),format,
+      front:active.scheme[M.FACES.indexOf(front)],follow:physical,
+      paused:physical&&engine.gan.status!=='live',changed:disturbed(),
+      refresh:replan,needsTurn:eventAt()?.rotate,held:eventAt()?.held,displayLab});
+    if(physical&&engine.gan.status==='live'){
+      $('lessonGanStatus').textContent=tr('GAN · 实物跟做','GAN · Physical practice');
+      $('lessonGanHint').textContent=disturbed()?tr('先试试纠正。停稳后会按当前局面更新路线。','Try a correction. Pausing updates the route from your cube.'):
+        tr('跟着色块做。翻看底面不计步，换握后对回提示的中心色。','Inspecting the bottom costs no turn. Match the indicated centres before continuing.');
+    }
     if(!active.moves.length){
-      $('subtitle').textContent=tr('已经复原，无需求解','Already solved. No moves needed.');
+      $('subtitle').textContent=disturbed()?tr('更新当前任务…','Updating the next task…'):tr('已经复原，无需求解','Already solved. No moves needed.');
       $('cards').textContent='';$('stepText').textContent='0 / 0';$('play').disabled=true;
       $('next').disabled=true;$('prev').disabled=true;return;
     }
     const c=state(),s=step();
-    $('play').disabled=c.mode!=='watch'||!eventAt()&&c.index===limit();$('play').textContent=auto?tr('Ⅱ 暂停','Ⅱ Pause'):!eventAt()&&c.index<limit()?tr('▶ 播放下一小步','▶ Play next step'):tr('▶ 播放','▶ Play');
+    $('play').disabled=c.mode==='practice'||c.mode==='physical'&&(!!c.error||!!c.partial||!!c.offPlan||engine.gan.status!=='live')||!eventAt()&&c.index===limit();$('play').textContent=auto?tr('Ⅱ 暂停','Ⅱ Pause'):!eventAt()&&c.index<limit()?tr('▶ 播放下一小步','▶ Play next step'):tr('▶ 播放','▶ Play');
     $('prev').disabled=c.mode==='physical'||c.index===first()&&c.event===0;
-    $('next').disabled=(c.index===limit()&&c.event===s.events.length)||c.mode!=='watch'&&eventAt()&&!eventAt().rotate;
+    $('next').disabled=c.mode==='physical'&&(engine.gan.status!=='live'||disturbed())||(c.index===limit()&&c.event===s.events.length)||c.mode!=='watch'&&eventAt()&&!eventAt().rotate;
     $('undo').disabled=$('undo').disabled||c.mode==='physical';
     $('redo').disabled=$('redo').disabled||c.mode==='physical';
     const [label]=sections.find(([,group])=>Object.hasOwn(group,s.group));
@@ -321,7 +382,7 @@ export function attachSolutionLesson(engine) {
     }
     // Play/Next is explicit consent to continue, never a silent quiz gate.
     if(!c.skip&&!c.answer&&!c.revealed&&c.event===0&&guessOptions().length){c.revealed=true;engine.render()}
-    const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700/engine.state.speed;
+    const duration=CubeView.reduced()?0:700/CubeView.speed();
     let start;
     animation={event,f:0,startProgress:s.offset[c.event]};
     function tick(now) {
@@ -341,7 +402,11 @@ export function attachSolutionLesson(engine) {
     frame=requestAnimationFrame(tick);
   }
   function play() {
-    if(!active.moves.length||state().mode!=='watch')return true;
+    if(!active.moves.length||state().mode==='practice')return true;
+    if(state().mode==='physical'){
+      if(engine.gan.status!=='live'||state().error||state().partial||state().offPlan)return true;
+      state().mode='watch';
+    }
     if(auto){stop();engine.state.progress=step().offset[state().event];engine.render();return true}
     // At a completed small step, a single Play press starts the next one.
     const c=state();
@@ -357,7 +422,7 @@ export function attachSolutionLesson(engine) {
       if(c.index<limit())record(()=>go(c.index+1));
       return true;
     }
-    if(c.mode==='physical'&&!eventAt().rotate)return true;
+    if(c.mode==='physical'&&(engine.gan.status!=='live'||disturbed()||!eventAt().rotate))return true;
     if(c.mode==='practice'&&!eventAt().rotate)return true;
     engine.pause();engine.checkpoint();auto=true;runEvent(true);
     return true;
@@ -379,14 +444,15 @@ export function attachSolutionLesson(engine) {
       go(c.index+1);event=eventAt();
     }
     if(!event||event.rotate){
-      if(reported){engine.state.override=reported;notice(tr('请先确认转体，再继续跟做。','Confirm the whole-cube reorientation before continuing.'))}
+      if(reported){syncPhysical(reported);if(!disturbed())return true;notice(tr('请先确认转体，再继续跟做。','Confirm the whole-cube reorientation before continuing.'))}
       return true;
     }
+    if(c.offPlan&&reported){syncPhysical(reported);return true}
     if(c.error){
       if(reported){
         if(same(reported,c.error.target))advanceEvent(c.error.advance);
         else if(same(reported,c.error.before)){engine.state.override=c.error.partial?reported:null;c.error=null}
-        else engine.state.override=reported;
+        else {engine.state.override=reported;c.error=null;c.offPlan=true;}
       }
       return true;
     }
@@ -394,6 +460,11 @@ export function attachSolutionLesson(engine) {
     else if(c.mode==='practice')engine.checkpoint();
     notice('');
     const before=engine.state.override||engine.stateAt();
+    // Physical turns are already animated by the GAN bridge.
+    const present=()=>{
+      if(!reported)engine.animateMove(before,move);
+      engine.render();
+    };
     const nextState=reported||engine.turn(before,move);
     const planned=step().frames[step().offset[c.event]];
     const part=step().parts[event.partIndex];
@@ -401,32 +472,32 @@ export function attachSolutionLesson(engine) {
     const setup=part.kind==='setup'&&part.held.every(m=>m[0]==='U');
     const expected=setup?remaining:[event.lab];
     const target=engine.turn(planned,expected.join(' '));
-    if(same(nextState,target)){advanceEvent(expected.length);engine.render();return true}
+    if(same(nextState,target)){advanceEvent(expected.length);present();return true}
     if(setup&&move[0]===event.lab[0]){
       const face=event.lab[0];
       const partial=[face,face+"'",face+'2'].find(token=>same(engine.turn(planned,token),nextState));
       if(partial||same(nextState,planned)){
         c.partial=partial??null;
         engine.state.override=partial?nextState:null;
-        engine.render();return true;
+        present();return true;
       }
     }
     if(expected.length===1&&expected[0].endsWith('2')&&move[0]===expected[0][0]&&!move.endsWith('2')&&!c.partial){
-      engine.state.override=nextState;c.partial=move;engine.render();return true;
+      engine.state.override=nextState;c.partial=move;present();return true;
     }
     const undo=[inverse(move)];
     const fix=moves.map(([token])=>token).find(token=>same(engine.turn(nextState,token),target));
     const correction=fix?[fix]:[...undo,...(c.partial?[inverse(c.partial)]:[]),...expected];
     if(!same(engine.turn(nextState,undo.join(' ')),before)||!same(engine.turn(nextState,correction.join(' ')),target)){
       notice(tr('实体状态已脱离步骤。请从手上的状态重新生成解法。','The physical state has diverged. Reopen the solution from the cube in your hands.'));
-      c.offPlan=true;slip(c);engine.state.override=nextState;engine.render();return true;
+      c.offPlan=true;slip(c);engine.state.override=nextState;present();return true;
     }
     c.error={move,before,target,undo,fix:correction,partial:c.partial,advance:expected.length};slip(c);
-    engine.state.override=nextState;engine.render();
+    engine.state.override=nextState;present();
     return true;
   }
   const controller={
-    dragFaces:[...M.FACES],render,previous,next,play,perform,pause:stop,
+    dragFaces:[...M.FACES],render,previous,next,play,perform,pause:stop,physical:()=>state()?.mode==='physical',
     dragMove(move){
       const c=state();
       if(c.mode==='physical'){notice(tr('实体跟做中，请转动实体魔方；右键拖动可旋转视角。','Turn your physical cube; right-drag to orbit.'));return true}
@@ -437,21 +508,41 @@ export function attachSolutionLesson(engine) {
       return perform(move,true);
     },
     allowHistory:()=>state()?.mode!=='physical',
-    view:()=>({pose,mask:step()?.mask,fm:step()?.metrics,hideArrow:true}),
+    view(){
+      const s=step(),target=s?.mask.focus.length===1&&eventAt()&&!disturbed()?engine.byId.get(s.mask.focus[0]):null;
+      return {pose,mask:disturbed()?null:s?.mask,fm:s?.metrics,hideArrow:true,
+        mark:id=>target?.stickers.includes(id)?'<circle r="8.5" fill="#12202d" stroke="white" stroke-width="1.2"/><text fill="#ffdc65" text-anchor="middle" y="4" font-size="12">★</text>':''};
+    },
     key(event){
       const move=cisMove[event.key.toLowerCase()];
       if(!move)return false;
       event.preventDefault();return perform(move);
     },
+    toggleGan(){
+      if(engine.gan.status==='live')send('solution-request',{source:'physical'});
+      else send('connection-request');
+      return true;
+    },
     gan({status,stickers,move,resync}){
       if(state().mode!=='physical')return;
-      if(status!=='live'){notice(tr('GAN 已暂停。请回实验室重连。','GAN is paused. Reconnect from the Lab.'));return}
+      if(status!=='live'){
+        invalidate();notice(tr('GAN 已暂停。重新核对局面后继续。','GAN paused. Verify your cube to continue.'));return;
+      }
       if(!stickers)return;
-      if(move&&!resync)perform(move,true,stickers);
-      if(!same(engine.state.override||engine.stateAt(),stickers))syncPhysical(stickers);
+      if(!active.moves.length){
+        engine.state.override=stickers;
+        state().offPlan=!M.isSolved([...actual()]);
+      }else{
+        if(move&&!resync)perform(move,true,stickers);
+        const aligned=same(engine.stateAt(),stickers);
+        if(!aligned||resync&&disturbed())syncPhysical(stickers);
+        else if(!disturbed()&&resync)notice('');
+      }
+      if(move||!retryTimer||scheduledFor!==actual()||!disturbed())schedule();
     },
   };
-  async function load(plan) {
+  async function load(plan,refresh=null) {
+    if(!refresh)invalidate();
     if(!plan.demo)latest=plan;
     engine.pause();
     const token=++pending, validation=M.validate([...plan.facelets]);
@@ -459,10 +550,15 @@ export function attachSolutionLesson(engine) {
     notice(tr('正在求解…','Solving…'));
     try{
       const result=M.isSolved([...plan.facelets])?{moves:[],steps:[]}:await computePlan(validation.facelets,M.CENTERS.map(i=>plan.facelets[i]).join(''));
-      if(token!==pending)return;
+      if(token!==pending||refresh&&!refresh.current())return;
       const scheme=M.CENTERS.map(i=>plan.facelets[i]).join('');
       const base=engine.decodeFacelets(plan.facelets);
       if(plan.follow&&(engine.gan.status!=='live'||!engine.gan.stickers||!same(base,engine.gan.stickers))){
+        if(engine.gan.status==='live'&&actual()){
+          const last=pending;
+          clearTimeout(retryTimer);
+          retryTimer=setTimeout(()=>{if(last===pending&&engine.gan.status==='live')load({...plan,facelets:actual()})},300);
+        }
         notice(tr('实体状态已变化，请保持魔方静止后重新打开解法。','The physical state changed. Keep the cube still and reopen the solution.'));
         return;
       }
@@ -486,6 +582,7 @@ export function attachSolutionLesson(engine) {
       window.dispatchEvent(new Event('solution-active'));
       engine.mount(controller,M.solvedState(Object.fromEntries([...M.FACES].map((face,i)=>[face,scheme[i]]))));
       engine.state.caseLesson={index:0,event:0,mode:plan.follow?'physical':'watch',skip:true,continuous:false,furthest:0};
+      if(refresh)Object.assign(state(),{mode:refresh.mode,skip:refresh.skip,continuous:refresh.continuous});
       engine.state.layers.protect=true;
       if(steps.length){
         let index=plan.formula?steps.findIndex(s=>s.parts.some(part=>part.algName)):steps.findIndex(s=>s.group===plan.group);
@@ -500,10 +597,11 @@ export function attachSolutionLesson(engine) {
       }
       engine.resetCamera();
       $('insight').open=innerWidth>700;
-      notice('');engine.render();
-    }catch(error){if(token===pending)notice(tr('求解失败：','Could not solve: ')+error.message)}
+      notice(refresh&&steps.length?tr('已按当前局面更新，请看新的目标和握法。','Route updated. Check the new target and grip.'):'');engine.render();
+    }catch(error){if(token===pending&&(!refresh||refresh.current()))notice(tr('求解失败：','Could not solve: ')+error.message)}
   }
   function reset() {
+    invalidate();$('lblCoach').hidden=true;
     if(!active)return;
     active=null;resumePlan=null;pending++;drawer=false;
     engine.mount(null);delete document.body.dataset.lessonKind;
@@ -517,9 +615,8 @@ export function attachSolutionLesson(engine) {
   function openDemo(id,group=null){
     if(active&&!demo()){resumePlan={...active.plan,group:null,formula:false,step:position()};}
     const d=stageChapters.find(c=>c.id===id);if(!d)return;
-    // The standard example is the same physical cube as before, shown in the public frame (x2 of the white-down build).
-    const example=M.applyMoves(M.solvedState(M.LAB_SCHEME),stageScramble),frame=M.canonicalFrame?M.canonicalFrame(example):null;
-    const facelets=(frame?M.applyFrame(example,frame.perm):example).join('');
+    // The reproducible example exercises all eight groups in the white-up frame.
+    const facelets=M.applyMoves(M.solvedState(),stageScramble).join('');
     return load({caseId:0,nodeId:0,routeKey:'demo',name:tr('标准示例','Standard example'),facelets,group:group||d.groups[0],follow:false,demo:d});
   }
   document.addEventListener('click',event=>{
@@ -535,7 +632,7 @@ export function attachSolutionLesson(engine) {
   $('back').addEventListener('click',event=>{
     if(!active||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const {caseId,nodeId,routeKey}=active.plan;
-    if(!demo())send('position',{caseId,nodeId,routeKey,step:position()});
+    if(!demo()&&!active.plan.detached)send('position',{caseId,nodeId,routeKey,step:position()});
     reset();
   },{capture:true});
   window.addEventListener('lesson-plan',({detail})=>{

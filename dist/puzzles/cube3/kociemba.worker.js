@@ -60,12 +60,46 @@ function shortSearch(facelets) {
 
 // cubejs 剪枝表从预计算表包加载（puzzles/cube3/cubejs-prune.bin.gz，失败时现场计算）；下载期间先算移动表
 var CJ_PRUNE = ['sliceTwist', 'sliceFlip', 'sliceURFtoDLFParity', 'sliceURtoDFParity'], loading = null;
+// The default is the unchanged JS implementation. Opt in with ?solver=wasm.
+var wasmSolver=null, wasmFailure=null, wasmLoad=null, firstSearchNodes=null;
+function fallbackSolver(e){
+  wasmFailure=String(e && e.message || e);
+  wasmSolver=null;
+}
+function loadSolver(){
+  if(wasmLoad)return wasmLoad;
+  const query=self.location?.search || '';
+  if(!/(?:[?&])solver=wasm(?:&|$)/.test(query))return Promise.resolve();
+  wasmLoad=Promise.resolve().then(()=>{
+    importScripts('solver-wasm.js'+query);
+    return self.createCube3Wasm('cube3_solver.wasm'+query);
+  }).then(s=>{wasmSolver=s;}).catch(fallbackSolver);
+  return wasmLoad;
+}
+function backendInfo(){
+  return {engine:wasmSolver?'rust-wasm':'js',fallback:wasmFailure,wasmBytes:wasmSolver?.bytes()||0,firstSearchNodes};
+}
+function solveDepth(f,cap,deadline){
+  if(wasmSolver){
+    try{const path=wasmSolver.deep(f,cap,deadline); if(firstSearchNodes===null)firstSearchNodes=wasmSolver.nodes(); return path;}
+    catch(e){if(/^(timeout|nosolution)$/.test(e.message))throw e;fallbackSolver(e);}
+  }
+  return toks(Cube.fromString(f).solve(cap,deadline));
+}
+function boundedSearch(f){
+  if(wasmSolver){
+    try{return wasmSolver.exact(f);}catch(e){fallbackSolver(e);}
+  }
+  const moves=shortSearch(f);
+  return moves===null ? {status:'EXHAUSTED',lower:9,moves:null} : {status:'EXACT',lower:moves.length,moves};
+}
+
 function ensureAsync() {
   if (ready) return Promise.resolve();
   if (!loading) {
     var p = self.CubeLabTablePack.fetch('cubejs-prune.bin.gz');
     Cube.computeMoveTables();
-    loading = p.then(function (pk) {
+    loading = Promise.all([p,loadSolver()]).then(function ([pk]) {
       if (pk) CJ_PRUNE.forEach(function (k) { if (pk[k] && Cube.pruningTables[k] === null) Cube.pruningTables[k] = pk[k]; });
       Cube.initSolver(); MOVES = buildMoves(); ready = true;
     });
@@ -108,11 +142,16 @@ function rotatedProblem(f, shift) {
   M.GEOM.forEach(function (g,i) { out[byKey[rotate(g.p).join(',')+'|'+rotate(g.n).join(',')]] = map[f[i]]; });
   return { f: out.join(''), unmap: function (moves) { return moves.map(function (m) { return inv[m[0]] + m.slice(1); }); } };
 }
-function solveVerified(payload) {
+function validateInput(payload) {
   var f = payload.facelets, M = self.CubeModel;
   if (typeof f !== 'string' || !/^[URFDLB]{54}$/.test(f) || !M.CENTERS.every(function (c,i) { return f[c] === M.FACES[i]; }) || !M.validate(f.split('')).ok)
     throw new Error('invalid normalized cube state');
-  var t0 = Date.now(), budget = Math.max(0, Math.min(10000, payload.timeBudget == null ? 1200 : Number(payload.timeBudget) || 0));
+  return f;
+}
+function solveVerified(payload) {
+  firstSearchNodes=null;
+  var f = validateInput(payload);
+  var t0 = Date.now(), budget = Math.max(0, Math.min(10000, payload.timeBudget == null ? 500 : Number(payload.timeBudget) || 0));
   var metric = payload.metric === 'qtm' ? 'qtm' : 'htm', attempts = 0, rejected = 0, best = null, exact = false, optimizationError = null;
   var cost = function (m) { return metric === 'qtm' ? qtm(m) : m.length; };
   function accept(m) {
@@ -128,20 +167,21 @@ function solveVerified(payload) {
     var depth = Math.max(1, Math.min(30, Number(payload.maxDepth) || 22));
     for (var bound of [depth,30]) {
       attempts++;
-      try { accept(toks(Cube.fromString(f).solve(bound, Date.now()+5000))); } catch (err) { if (!/timeout|nosolution/.test(String(err))) throw err; }
+      try { accept(solveDepth(f,bound,Date.now()+5000)); } catch (err) { if (!/timeout|nosolution/.test(String(err))) throw err; }
       if (best !== null) break;
     }
-    if (best === null) { var fallback = shortSearch(f); if (fallback !== null) { accept(fallback); exact = metric === 'htm'; } }
+    if (best === null) { var fallback = boundedSearch(f).moves; if (fallback !== null) { accept(fallback); exact = metric === 'htm'; } }
     if (best === null) throw new Error('no verified solution within baseline search limits');
   }
   var first = best.slice(), firstMs = Date.now()-t0;
+  if (payload.preview) self.postMessage({id:payload.preview,progress:true,firstMoves:first,firstMs:firstMs,verified:true});
   if (payload.mode !== 'fast' && !exact) {
     try {
     var deadline = Date.now() + budget;
     // The bounded bidirectional search certifies face-turn optimality at depth <= 8.
     // It is not QTM-optimal and does not certify the expanded slice instruction set.
     if (budget > 0) {
-      var shortest = shortSearch(f);
+      var shortest = boundedSearch(f).moves;
       if (shortest !== null && verified(f,shortest)) {
         accept(shortest);
         exact = metric === 'htm' && best.length === shortest.length;
@@ -156,12 +196,12 @@ function solveVerified(payload) {
       attempts++;
       try {
         var subdeadline = Math.min(deadline, Date.now()+Math.max(50,Math.floor((deadline-Date.now())/(shift===1?3:shift===2?2:1))));
-        accept(problem.unmap(toks(Cube.fromString(problem.f).solve(cap,subdeadline))));
+        accept(problem.unmap(solveDepth(problem.f,cap,subdeadline)));
       } catch (err) { if (!/timeout|nosolution/.test(String(err))) throw err; }
     }
     while (!exact && Date.now()<deadline && best.length>1) {
       var cap2 = best.length-1; attempts++;
-      try { if (!accept(toks(Cube.fromString(f).solve(cap2,deadline)))) break; } catch (err) { if (!/timeout|nosolution/.test(String(err))) throw err; break; }
+      try { if (!accept(solveDepth(f,cap2,deadline))) break; } catch (err) { if (!/timeout|nosolution/.test(String(err))) throw err; break; }
     }
     } catch (err) { optimizationError = String(err && err.message || err); }
   }
@@ -176,9 +216,16 @@ function handle(d) {
   try {
     var t0 = Date.now();
     ensure();
-    if (d.cmd === 'init') { shortSearch('UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB'); return self.postMessage({ id: d.id, ok: true, ms: Date.now() - t0 }); }
+    if (d.cmd === 'init') { if(!wasmSolver) shortSearch('UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB'); return self.postMessage({ id: d.id, ok: true, ms: Date.now() - t0 }); }
+    if (d.cmd === 'certify') {
+      if (!wasmSolver) throw Error('certificates require the WASM backend');
+      var payload = d.payload || {};
+      if (payload.metric && payload.metric !== 'htm') throw Error('certificates require HTM');
+      var proof = wasmSolver.exact(validateInput(payload), true);
+      return self.postMessage(Object.assign({id:d.id,ok:true},proof,backendInfo()), [proof.certificate.buffer]);
+    }
     if (d.cmd === 'solve') {
-      return self.postMessage(Object.assign({ id: d.id, ok: true }, solveVerified(d.payload || {})));
+      return self.postMessage(Object.assign({ id: d.id, ok: true }, solveVerified(d.payload || {}),backendInfo()));
     }
   } catch (err) { self.postMessage({ id: d.id, ok: false, error: String(err && err.message || err) }); }
 };

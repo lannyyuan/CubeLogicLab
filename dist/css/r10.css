@@ -1,0 +1,113 @@
+/* One practice area, two projections and one keyboard. */
+.skip10{position:fixed;left:10px;top:-100px;z-index:200;background:#143c47;color:white;padding:12px}
+.skip10:focus{top:8px}
+#lab [hidden]{display:none!important}
+#lab #turnBar,#entryChoice{margin:4px 0;color:#b8f3e4;font-size:13px;line-height:1.5}
+#entryChoice,#ganLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ganLine details{display:flex;margin-left:auto}
+#turnLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#turnAlert{position:fixed;z-index:25;bottom:68px;left:50%;transform:translateX(-50%);border:1px solid #f99791;border-radius:9px;padding:10px;background:#511d2a;color:white;width:max-content;max-width:90vw;max-height:86px;overflow:auto}
+#lab .follow-slip button{margin:4px}
+#lab .reviewing .pan{position:relative}
+#lab .reviewing .pan:after{content:'预览';position:absolute;top:40px;left:12px;color:#ffe39b;pointer-events:none;background:#2e2b26e8;padding:3px 7px;border-radius:5px}
+html:lang(en) #lab .reviewing .pan:after{content:'Preview'}
+#lab #layerHint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#lab #cubeMarks{z-index:2}
+#lab .withMarks #layerHint{transform:scale(var(--mark-scale,.805))}
+#lab #c[data-turning=true]~#layerHint{visibility:hidden}
+#layerHint polygon{fill:#52efcc26;stroke:#baffec;stroke-width:1.3}
+#layerHint.inspect polygon{stroke:white;fill:#fff5}
+#r .inspect{stroke:#fff;stroke-width:3.5}
+#lab button.next-key{outline:2px solid #91f7e0;outline-offset:-1px}
+#lab button.mistake{outline-color:#ff6978}
+@media(prefers-reduced-motion:no-preference){
+ #lab button.next-key{animation:breathe 1.65s ease-in-out infinite alternate}
+ @keyframes breathe{to{opacity:.52}}
+}
+#lab.no-history #p4>:not(.panel-fold-head):not(.case-bar),#lab.no-routes #solverPanel>:not(.panel-fold-head){display:none}
+#lab.following #depth{font-size:11px;color:#9eaec0}
+#lab .chaptersBar{display:flex;gap:3px;margin:4px 0;flex-wrap:wrap}
+#lab .chaptersBar button{flex:1;min-width:13px;min-height:20px;background:linear-gradient(#516379,#516379) center/100% 8px no-repeat;border:0;padding:0}
+#lab .chaptersBar button.past{background-image:linear-gradient(var(--rc),var(--rc))}
+#lab .chaptersBar button[aria-current=true]{outline:1px solid var(--rc)}
+#lab :is(.key small,.moves .mv small,.moves .mv i,.sub,.note,.tag,.keyrow,.mv i,.mv small,.mono,.cp,.stage-sub){font-size:11px}
+#lab #keys{grid-template-columns:max-content repeat(6,minmax(0,1fr))}
+#lab #keys .keyrow{width:auto;overflow:visible}
+#lab .chapter-nav{display:flex;flex-wrap:wrap;gap:4px}
+@media(min-width:980px){
+ #lab .views-fold{scroll-margin-top:31px}
+ #lab .views :is(.ringSlot,.cubeSlot){width:min(100%,clamp(342px,var(--lab-height,100vh) - 458px,465px));margin-inline:auto}
+ #lab .views>.pan{padding-block:6px}
+ #lab .views .p2Footer{margin:2px 0}
+ #lab .key{min-height:38px;padding:4px 2px}
+ #lab #keys{gap:4px}
+ #lab [data-layout-panel=p3]{padding-block:7px}
+}
+
+#lab #helpToggle{width:auto;min-width:64px;padding-inline:9px;font-size:13px}
+@media(min-width:980px){
+ #lab .views .p2Footer{display:flex;align-items:center;justify-content:space-evenly;padding:4px 0;gap:4px}
+ #lab .p2Footer .viewlabel,#lab .p2Footer .p2Tools .note,#lab .p2Footer .orbit span,#lab .p2State .sub{display:none}
+ #lab .views .orbit{display:flex;gap:2px;margin:0}
+ #lab .views .orbit button{height:32px;width:30px}
+ #lab .views .p2State{order:-1;min-width:90px}
+ #lab .views .p2State .stat{font-size:13px}
+ #lab #keys .key{height:39px;min-height:39px;padding:2px}
+ #lab [data-layout-panel=p3] .legend{margin:3px 0}
+ #lab .views-fold+[data-layout-panel=p3]{margin-top:6px}
+ #lab:has(#ganLine:not([hidden])) .views :is(.ringSlot,.cubeSlot){width:min(100%,clamp(304px,var(--lab-height,100vh) - 498px,430px))}
+ #lab #keys .key small{line-height:1.1}
+}
+@media(min-width:1040px) and (max-width:1230px){
+ #lab:has(.views-fold.panel-collapsed){max-width:calc(100vw - 230px);margin-left:0}
+}
+#lab #chapterDetail:focus{outline:none}
+#lab #chapterDetail:focus-visible{outline:1px solid #649787}
+#lab #showSmallLabels{position:absolute;right:0;top:0;z-index:4;font-size:11px;pointer-events:auto;border-radius:8px}
+#lab .cubeSurface.compactMarks #cubeMarks{display:none}
+#lab .cubeSurface.compactMarks.withMarks :is(.cubeCoat,#c,#layerHint){transform:none}
+#lab #labLiveDock .cubeSurface.forceLabels #cubeMarks{display:block}
+#lab #labLiveDock .cubeSurface.forceLabels.withMarks :is(.cubeCoat,#c,#layerHint){transform:scale(var(--mark-scale,.805))}
+#lab .cubeSurface.forceLabels #showSmallLabels{top:auto;bottom:0;left:0;right:auto}
+#lab .cubeSurface.forceLabels .cubePair button{font-size:11px}
+#lab .cubeSurface.forceLabels .cubePair{min-height:16px}
+#lab #labLiveDock .cubeSurface.forceLabels #showSmallLabels{top:auto;bottom:0;left:0;right:auto}
+#lab #labLiveDock #showSmallLabels{max-width:110px}
+#lab #labLiveDock.badge .cubeSurface{display:none}
+
+/* R11: reserve both homes so moving a live view never moves the scroll threshold. */
+#lab .ringSlot{width:100%;aspect-ratio:25/24;margin-block:auto}
+#lab #chapterViews{display:none}
+#lab .p5-detail:has(.chapter[data-route]){
+ align-self:stretch;display:grid;grid-template-rows:auto 1fr
+}
+#lab #chapterDetail:has(.chapter[data-route]) + #chapterViews{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;min-height:clamp(212px,29vh,254px);max-height:338px
+}
+#lab .chapterView{
+ min-width:0;padding:6px 8px;border:1px solid #38495f;border-radius:8px;
+ background:radial-gradient(ellipse at center,#1c2a3c,#151e2a);container-type:size
+}
+#lab .chapterView .sub{display:flex;align-items:center;justify-content:space-between;min-height:26px;margin:0}
+#lab #chapterReset{padding:1px 8px;font-size:15px;line-height:20px}
+#lab :is(#chapterRing,#chapterCube){height:calc(100% - 26px);width:auto;max-width:min(100%,308px);margin-inline:auto;aspect-ratio:25/24;display:grid;align-items:center;grid-template-columns:minmax(0,1fr)}
+/* Keep the guide ring and stickers, without keyboard targets or leader lines. */
+#lab #chapterRing :is(.ringPair,#r path){display:none}
+@container (max-width:245px){
+ #lab #chapterCube :is(#showSmallLabels,#cubeMarks){display:none}
+ #lab #chapterCube .cubeSurface.withMarks :is(.cubeCoat,#c,#layerHint){transform:none}
+}
+@media(max-width:640px){
+ #lab #chapterDetail:has(.chapter[data-route]) + #chapterViews{min-height:clamp(175px,50vw,308px)}
+ #lab .chapterView{padding:4px}
+ #lab :is(#chapterRing,#chapterCube){height:calc(100% - 32px)}
+ #lab #chapterReset{min-width:32px;min-height:32px}
+ #lab .chapterView .sub{min-height:32px}
+}
+
+/* The dock uses viewport coordinates. Native dialogs also size against the viewport. */
+#lab{zoom:var(--lab-scale,1)}
+#lab :is(#labLiveDock,dialog){zoom:calc(1 / var(--lab-scale,1))}
+
+#lab #chapterSync{margin-left:auto;margin-right:4px;padding:1px 6px;font-size:12px;line-height:20px}
+@container (max-width:220px){#lab .chapterView .sub:has(#chapterSync:not([hidden])){font-size:0}}

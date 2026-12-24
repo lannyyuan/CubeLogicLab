@@ -1,13 +1,14 @@
-import {chapter} from './lesson-chapter-data.js?v=0.6.11';
-import {moves, cisMove, inverse, same, escape, tr, flow} from './lesson-moves.js?v=0.6.11';
-import {buildQuiz, choose, newSeed, random, runToOrder, typeText, quizPrompt} from './lesson-quiz.js?v=0.6.11';
+import {createLittle} from './little.js?v=0.6.12-r10';
+import {chapter} from './lesson-chapter-data.js?v=0.6.12';
+import {moves, cisMove, inverse, same, escape, tr, flow} from './lesson-moves.js?v=0.6.12';
+import {buildQuiz, choose, newSeed, random, runToOrder, typeText, quizPrompt} from './lesson-quiz.js?v=0.6.12';
 
 const M=CubeModel;
 const $=id=>document.getElementById(id);
 const allMoves=moves.map(([move])=>move);
 const progressKey='cube-logic-chapter1';
 const faceViews={U:[0,Math.PI/2],D:[0,-Math.PI/2],R:[Math.PI/2,0],L:[-Math.PI/2,0],F:[0,0],B:[Math.PI,0]};
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>CubeView.reduced();
 const htmlButton=(label,action,value='',attributes='')=>'<button type="button" data-action="'+action+'" data-value="'+escape(value)+'" '+attributes+'>'+escape(label)+'</button>';
 const message=(zh,en)=>'<p role="status">'+escape(tr(zh,en))+'</p>';
 const flowKey=move=>move.endsWith('2')?move[0]:move;
@@ -16,6 +17,7 @@ const typeCounts=pieces=>Object.fromEntries(['center','edge','corner'].map(type=
 
 export function attachChapter(engine,solution) {
   const {ids,pieces,byId,turn,frames,metrics,changed,displayMove,renderCube}=engine;
+  const little=createLittle(engine);
   const chapterHelp=$('chapterExercise'), navigation=$('lessonNavigation');
   const seedFromURL=new URLSearchParams(location.search).get('seed');
   const baseSeed=seedFromURL!==null&&/^\d+$/.test(seedFromURL)?Number(seedFromURL)>>>0:newSeed();
@@ -62,11 +64,12 @@ export function attachChapter(engine,solution) {
       animation={frame:requestAnimationFrame(tick)};
       return;
     }
-    const duration=(slow?500:240)/engine.state.speed;
-    let start;
+    let start,index=0,duration;
     const tick=now=>{
-      start??=now;
-      engine.state.progress=Math.min(seq.length,(now-start)/duration);
+      if(start==null){start=now;duration=(slow?700:seq[index].endsWith('2')?1380:950)/CubeView.speed()}
+      const f=Math.min(1,(now-start)/duration);
+      engine.state.progress=index+f;
+      if(f===1){index++;start=null}
       engine.drawCube();
       if(engine.state.progress<seq.length)animation.frame=requestAnimationFrame(tick);
       else{animation=null;engine.render();done()}
@@ -114,7 +117,6 @@ export function attachChapter(engine,solution) {
     $('progress').hidden=chapterMode;
     $('before').hidden=chapterMode;$('after').hidden=chapterMode;$('steps').hidden=chapterMode;
     $('play').hidden=chapterMode;$('prev').hidden=chapterMode;$('next').hidden=chapterMode;
-    $('speed').hidden=chapterMode&&['structure','compare','quiz'].includes(current.type);
     $('insight').open=true;
   }
   function sectionForHash(){
@@ -124,8 +126,16 @@ export function attachChapter(engine,solution) {
   function open(section=sectionForHash()) {
     if(solution.isActive())return;
     current=section;hover=null;window.scrollTo(0,0);
+    if(little.match()){
+      visibility(true);chapterHelp.hidden=true;
+      document.body.dataset.lessonKind='little';
+      little.open();return;
+    }
     if(section.type==='basic'){
-      engine.mount(null);delete document.body.dataset.lessonKind;
+      const demo=little.demo();
+      if(demo)engine.gan.following=false;
+      engine.mount(null,demo?.palette);delete document.body.dataset.lessonKind;
+      if(demo){engine.state.base=demo.stickers;engine.state.skip=true;engine.state.viewBasis=null}
       visibility(false);engine.render();
       if(location.hash.endsWith('/protect'))$('formulaStart').click();
       return;
@@ -135,10 +145,11 @@ export function attachChapter(engine,solution) {
     initialize();visibility(true);engine.render();
   }
   function renderNavigation(){
+    $('littleEntry').textContent=tr('魔方小探险','Little Explorer');
     navigation.hidden=solution.isActive();
     const selected=chapter.indexOf(current);
     const rows=chapter.map(section=>
-      '<a href="#'+section.id+'" '+(section===current&&!solution.isActive()?'aria-current="page"':'')+'>'+
+      '<a href="#'+section.id+'" '+(section===current&&!solution.isActive()&&!little.active()?'aria-current="page"':'')+'>'+
       (complete.has(section.id)?'✓ ':'')+section.id+' '+escape(tr(...section.title))+'</a>').join('');
     const existing=$('syllabus').querySelector('.active,.chapter-links');
     if(existing){
@@ -151,6 +162,8 @@ export function attachChapter(engine,solution) {
       clear.onclick=()=>{complete.clear();saveProgress();renderNavigation()};
       $('syllabus').append(clear);
     }
+    little.navigation();
+    if(little.active())return;
     if(solution.isActive()){
       $('lessonHeaderLabel').textContent=tr('逐层法','Layer by layer');
       $('lessonSectionLabel').textContent='';
@@ -525,7 +538,7 @@ export function attachChapter(engine,solution) {
         one();
         if(x.orderDone){orderRunning=false;job=0}
         engine.render();
-        if(orderRunning)job=setTimeout(tick,reduced()?100:170/engine.state.speed);
+        if(orderRunning)job=setTimeout(tick,reduced()?100:170/CubeView.speed());
       },false,true);
     };
     tick();
@@ -606,13 +619,13 @@ export function attachChapter(engine,solution) {
   };
   window.addEventListener('lesson-render',renderNavigation);
   window.addEventListener('hashchange',()=>{
-    if(!/^#1\.[1-6](?:\/protect)?$/.test(location.hash)&&location.hash!=='')return;
+    if(!little.match()&&!/^#1\.[1-6](?:\/protect)?$/.test(location.hash)&&location.hash!=='')return;
     if(solution.isActive())solution.reset();
     else open();
   });
   window.addEventListener('solution-active',()=>{
     stop();chapterHelp.hidden=true;$('modeTag').hidden=false;
-    for(const id of ['play','prev','next','speed'])$(id).hidden=false;
+    for(const id of ['play','prev','next'])$(id).hidden=false;
   });
   window.addEventListener('solution-exit',()=>open());
   window.chapterLesson={

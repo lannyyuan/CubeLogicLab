@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAN · 测试历史与对比</title>
+<style>
+*{box-sizing:border-box}body{background:#101721;color:#e8eef6;font:14px/1.6 system-ui,sans-serif;margin:0;color-scheme:dark}
+main{max-width:1150px;margin:5vh auto;padding:0 20px}small{letter-spacing:.11em;color:#80dfc5}
+h1{font-size:26px;margin:5px 0}h2{font-size:17px;margin:26px 0 9px}p,#status{color:#adbed0;margin:8px 0}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}button{background:#253346;color:inherit;border:1px solid #415169;padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit}
+button:hover{border-color:#80dfc5}button:disabled{opacity:.48;cursor:default}#save{background:#8ee3cb;color:#102621;font-weight:650}
+#clear{color:#ffbeb2;background:none;margin-left:auto}section{overflow:auto;background:#192331;border:1px solid #324155;border-radius:10px}
+table{min-width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #304052;padding:11px 14px}th{color:#afc1d5;font-weight:500;background:#1e2b3b}td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border:0}
+td:first-child{color:#8ee3cb}td[colspan]{padding:25px;text-align:center;color:#adbed0}
+#status{min-height:23px;color:#8ee3cb}#runs{max-height:52vh}th{position:sticky;top:0}
+@media(max-width:600px){main{margin-top:20px;padding:0 12px}#clear{margin-left:0}h1{font-size:22px}td,th{padding:9px}}
+</style></head>
+<body><main><small>CUBE LOGIC LAB　/　GAN</small>
+<h1>蓝牙测试历史与对比</h1>
+<p>每次配对开始一场测试，自动重连计入同一场。最近 30 场保存在当前浏览器的本站存储中。</p>
+<nav><button id="save">导出本机记录</button><button id="load">加入其他设备的记录</button><input id="file" hidden type="file" multiple accept=".json"><button id="refresh">刷新</button><button id="clear">清空本机历史</button></nav>
+<div id="status" role="status"></div>
+<h2>测试环境</h2><section id="groups"></section>
+<p>按系统、浏览器、程序版本与读取模式分组。掉线只统计已同步后发生的中断。重连成功率按恢复同步次数除以自动重试次数计算。</p>
+<h2>逐场明细</h2><section id="runs"></section>
+<p>同步时长统计从校验通过到暂停、断开或最后一次记录的时间。启蒙转动按接收到的动作包计数，画面未确认表示 550 毫秒内没有收到匹配的显示确认。</p>
+<p>跨电脑比较时，在另一台电脑导出本机记录，然后在这里加入 JSON 文件。外部文件只在本页临时读取，刷新网页即移除。两台电脑不会自动交换记录。</p>
+</main><script type="module" src="js/gan-compare.js?v=1"></script></body></html>
