@@ -8,7 +8,7 @@
 
 一個透過探索與遊戲學習魔方邏輯與空間推理的互動實驗室。理解不同路徑如何抵達同一還原狀態，而不只是照著步驟操作。
 
-[線上體驗](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[線上體驗](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.12.html](CubeLogicLab-v0.6.12.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
@@ -26,7 +26,7 @@ http://localhost:8000/
 
 ## 核心功能
 
-探索同步的九環與三維魔方視圖，旋轉觀察視角不會改變魔方狀態。回到歷史狀態、建立分支、重播操作，以同一 HTM 指標比較 LBL、CFOP 與最短路徑搜尋，並從目前狀態學習。內建案例為 124 / 57 / 4 HTM；這是單一驗證案例，不代表普遍保證。手動輸入色塊，或以兩張對角照片重建並核對，照片在本機處理。支援案例匯入與匯出。相容 GAN 裝置可使用測試版 Web Bluetooth。
+探索同步的九環與三維魔方視圖，旋轉觀察視角不會改變魔方狀態。回到歷史狀態、建立分支、重播操作，以同一 HTM 指標比較 LBL、CFOP 與最短路徑搜尋，並從目前狀態學習。內建案例為 86 / 57 / 4 HTM；這是單一驗證案例，不代表普遍保證。手動輸入色塊，或以兩張對角照片重建並核對，照片在本機處理。支援案例匯入與匯出。相容 GAN 裝置可使用測試版 Web Bluetooth。
 
 ![截圖：實驗室、鍵盤速查圖、路線比較、學習。](assets/routes.png)
 

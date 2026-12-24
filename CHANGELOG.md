@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.12
+
+- Pair the nine rings and 3D view below chapter steps, animate turns together and keep the keyboard available in practice.
+- Add Starter lessons, six-face photo review and an optional Rust/WASM solver in the modular app.
+- Re-read GAN state on reconnect. The original GAN 356 i Carry (Gen2) can accept a reviewed photo state after explicit confirmation. Matching states skip the write.
+- Update the standalone HTML and exercise offline learning, case transfers and the three routes. The built-in example now gives 86 / 57 / 4 HTM for LBL, CFOP and search.
+
 ## 0.6.11
 
 - English is the default for new browser profiles in Lab and Learn; existing saved Chinese preferences are honored.

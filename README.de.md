@@ -8,7 +8,7 @@
 
 Ein interaktives Labor für Würfellogik und räumliches Denken durch spielerisches Erkunden. Verstehen Sie, wie unterschiedliche Wege zum selben gelösten Zustand führen, statt nur Züge nachzumachen.
 
-[Online ausprobieren](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Online ausprobieren](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.12.html](CubeLogicLab-v0.6.12.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
@@ -26,7 +26,7 @@ http://localhost:8000/
 
 ## Funktionen
 
-Erkunden Sie die synchronisierte Neun-Ringe-Ansicht und den 3D-Würfel. Eine Drehung der Kamera verändert den Würfelzustand nicht. Kehren Sie zu früheren Zuständen zurück, erstellen Sie Verzweigungen, spielen Sie Züge nach und vergleichen Sie LBL, CFOP und die Kürzeste-Wege-Suche mit derselben HTM-Metrik. Lernen Sie ausgehend vom aktuellen Zustand. Das integrierte Beispiel ergibt 124 / 57 / 4 HTM; dies ist ein verifizierter Einzelfall, keine allgemeine Garantie. Geben Sie Farben ein oder prüfen Sie die Rekonstruktion aus zwei Fotos gegenüberliegender Ecken. Fotos werden lokal verarbeitet. Fälle lassen sich importieren und exportieren. Kompatible GAN-Geräte können die Web-Bluetooth-Beta nutzen.
+Erkunden Sie die synchronisierte Neun-Ringe-Ansicht und den 3D-Würfel. Eine Drehung der Kamera verändert den Würfelzustand nicht. Kehren Sie zu früheren Zuständen zurück, erstellen Sie Verzweigungen, spielen Sie Züge nach und vergleichen Sie LBL, CFOP und die Kürzeste-Wege-Suche mit derselben HTM-Metrik. Lernen Sie ausgehend vom aktuellen Zustand. Das integrierte Beispiel ergibt 86 / 57 / 4 HTM; dies ist ein verifizierter Einzelfall, keine allgemeine Garantie. Geben Sie Farben ein oder prüfen Sie die Rekonstruktion aus zwei Fotos gegenüberliegender Ecken. Fotos werden lokal verarbeitet. Fälle lassen sich importieren und exportieren. Kompatible GAN-Geräte können die Web-Bluetooth-Beta nutzen.
 
 ![Screenshots: Labor, Tastaturübersicht, Wegevergleich, Lernen.](assets/routes.png)
 

@@ -8,7 +8,7 @@
 
 Un laboratoire interactif pour explorer la logique du cube et le raisonnement spatial par le jeu. Comprenez comment des chemins différents peuvent conduire au même état résolu, au lieu de simplement suivre des mouvements.
 
-[Essayer en ligne](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Essayer en ligne](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.12.html](CubeLogicLab-v0.6.12.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
@@ -26,7 +26,7 @@ http://localhost:8000/
 
 ## Fonctionnalités
 
-Explorez les neuf anneaux synchronisés et le cube 3D ; la rotation du point de vue ne change pas l’état du cube. Revenez à un état, créez des branches, rejouez les mouvements et comparez LBL, CFOP et la recherche du chemin le plus court avec la même métrique HTM. Apprenez à partir de l’état courant. L’exemple intégré donne 124 / 57 / 4 HTM : c’est un cas vérifié, pas une garantie générale. Saisissez les couleurs ou vérifiez une reconstruction à partir de deux photos de coins opposés, traitées localement. Importez et exportez les cas. Les appareils GAN compatibles peuvent utiliser Web Bluetooth en version bêta.
+Explorez les neuf anneaux synchronisés et le cube 3D ; la rotation du point de vue ne change pas l’état du cube. Revenez à un état, créez des branches, rejouez les mouvements et comparez LBL, CFOP et la recherche du chemin le plus court avec la même métrique HTM. Apprenez à partir de l’état courant. L’exemple intégré donne 86 / 57 / 4 HTM : c’est un cas vérifié, pas une garantie générale. Saisissez les couleurs ou vérifiez une reconstruction à partir de deux photos de coins opposés, traitées localement. Importez et exportez les cas. Les appareils GAN compatibles peuvent utiliser Web Bluetooth en version bêta.
 
 ![Captures : laboratoire, guide clavier, comparaison des chemins, apprentissage.](assets/routes.png)
 

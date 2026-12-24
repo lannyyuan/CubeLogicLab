@@ -2,9 +2,9 @@
 
 ## Run the application
 
-Open the released `CubeLogicLab-v0.6.11.html` in a current Chromium browser. The standalone file contains the Lab, Learning, Chinese/English UI, scripts, CSS, workers, pruning tables and license notices. The tested offline functions require no other files.
+Open the released `CubeLogicLab-v0.6.12.html` in a current Chromium browser. The standalone file contains the Lab, Learning, Chinese/English UI, scripts, CSS, workers, pruning tables and license notices. The tested offline functions require no other files.
 
-For modular development, run `python3 -m http.server 8000 --directory dist` from the repository root and visit http://localhost:8000/. Web Bluetooth requires a supported device, browser and secure context. This release does not assert hardware compatibility for all platforms.
+For modular development, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` from the repository root and visit http://localhost:8000/. Web Bluetooth requires a supported device, browser and secure context. This release does not assert hardware compatibility for all platforms.
 
 ## Generate the single-file release
 
@@ -15,7 +15,7 @@ npm ci
 npm run build
 ```
 
-The build embeds the existing, checked-in distribution without rebuilding the solvers. It does not need a private development folder. The output is `CubeLogicLab-v0.6.11.html`. A clean build is deterministic for the same input bytes and esbuild version.
+The build embeds the existing, checked-in distribution without rebuilding the solvers. It does not need a private development folder. The output is `CubeLogicLab-v0.6.12.html`. A clean build is deterministic for the same input bytes and esbuild version.
 
 ## Rebuild the LBL and CFOP bundles
 
@@ -30,11 +30,22 @@ npm run build
 
 The adapter sources in `vendor-src/lbl-duct/` and the build scripts specify the modifications applied to the pinned upstream. The original source checkout is not modified. Rebuilding the existing GAN bundle is not included in this build procedure; the shipped bundle and its license files are preserved.
 
-## Test the offline release
+## Test the application
+
+Use the installed Chromium browser from Playwright. The offline test starts from a temporary directory with the network disabled. It checks the built-in solver results (86 / 57 / 4 HTM), English and Chinese, the keyboard, case transfers, the embedded lesson and the first Starter chapter.
 
 ```sh
 npx playwright install chromium
 npm test
+node --test tests/gan-photo.test.mjs
 ```
 
-The test copies the single HTML to an isolated temporary directory, disables network access, verifies the three solver routes, eighteen-key mapping, history, language switching and embedded lesson handoff. It checks for HTTP requests and page errors. These smoke tests are not the entire internal 38-suite regression or a hardware certification. The low-priority landscape focus issue and native Safari/iOS gaps remain known limitations.
+With the modular server running on port 8000, run the chapter layout and animation checks in a second terminal.
+
+```sh
+TEST_URL=http://127.0.0.1:8000/ node tests/r11-chapter.e2e.cjs
+```
+
+The modular app uses JavaScript by default. Open [the WASM variant](http://localhost:8000/?solver=wasm) to try the checked-in solver binary. Rust sources live in `solver-rs/`. The standalone build uses JavaScript and omits the separate GAN session history page.
+
+The GAN tests simulate device reads, turns and interrupted writes. For a hardware check, use a supported device over HTTPS or localhost and follow the [calibration guide](../README.md#gan-calibration). Never mark an unsolved physical cube as solved.

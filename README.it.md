@@ -8,7 +8,7 @@
 
 Un laboratorio interattivo per esplorare la logica del cubo e il ragionamento spaziale attraverso il gioco. Comprendi come percorsi diversi conducano allo stesso stato risolto, anziché limitarti a seguire le mosse.
 
-[Prova online](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.11.html](CubeLogicLab-v0.6.11.html)
+[Prova online](https://cube.lanny-aistudio.chatgpt.site/) · [CubeLogicLab-v0.6.12.html](CubeLogicLab-v0.6.12.html)
 
 ![Cube Logic Lab V0.6.10](assets/lab.png)
 
@@ -26,7 +26,7 @@ http://localhost:8000/
 
 ## Funzionalità
 
-Esplora le viste sincronizzate a nove anelli e del cubo 3D; ruotare la visuale non cambia lo stato del cubo. Torna a stati precedenti, crea rami, riproduci mosse, confronta LBL, CFOP e la ricerca del percorso più breve con la stessa metrica HTM e impara dallo stato corrente. L’esempio integrato dà 124 / 57 / 4 HTM; è un caso verificato, non una garanzia generale. Inserisci i colori o verifica la ricostruzione da due foto di angoli opposti, elaborate localmente. Importa ed esporta i casi. I dispositivi GAN compatibili possono usare Web Bluetooth in versione beta.
+Esplora le viste sincronizzate a nove anelli e del cubo 3D; ruotare la visuale non cambia lo stato del cubo. Torna a stati precedenti, crea rami, riproduci mosse, confronta LBL, CFOP e la ricerca del percorso più breve con la stessa metrica HTM e impara dallo stato corrente. L’esempio integrato dà 86 / 57 / 4 HTM; è un caso verificato, non una garanzia generale. Inserisci i colori o verifica la ricostruzione da due foto di angoli opposti, elaborate localmente. Importa ed esporta i casi. I dispositivi GAN compatibili possono usare Web Bluetooth in versione beta.
 
 ![Schermate: laboratorio, guida da tastiera, confronto dei percorsi, apprendimento.](assets/routes.png)
 
